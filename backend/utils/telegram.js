@@ -42,6 +42,33 @@ function esc(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Chat ids already pruned this process run — avoids repeated DB writes/logs when
+// the same dead id appears many times in one notification burst.
+const _prunedChatIds = new Set();
+
+/**
+ * A chat id Telegram reports as permanently unreachable (chat not found, bot
+ * blocked, user deactivated). Deactivate the matching recipient and unlink any
+ * user pointing at it, so future notifications skip it. Never throws.
+ */
+async function pruneDeadChatId(chatId, reason) {
+  const id = String(chatId);
+  if (_prunedChatIds.has(id)) return;
+  _prunedChatIds.add(id);
+  // Never prune the .env default/admin chat — that is a config value, not data.
+  if (DEFAULT_CHAT_ID && id === String(DEFAULT_CHAT_ID)) {
+    console.error(`Telegram error [${id}]: ${reason} (default chat — not pruned)`);
+    return;
+  }
+  console.warn(`Telegram: pruning unreachable chat ${id} — ${reason}`);
+  try {
+    await query('UPDATE telegram_recipients SET is_active = false WHERE chat_id = $1', [id]);
+  } catch (e) { console.error('pruneDeadChatId recipient error:', e.message); }
+  try {
+    await query('UPDATE users SET telegram_chat_id = NULL WHERE telegram_chat_id = $1', [id]);
+  } catch (e) { console.error('pruneDeadChatId user-unlink error:', e.message); }
+}
+
 function sendToChat(chatId, message) {
   return new Promise((resolve) => {
     const payload = JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'HTML' });
@@ -58,7 +85,30 @@ function sendToChat(chatId, message) {
         try {
           const p = JSON.parse(data);
           if (p.ok) resolve(p);
-          else { console.error(`Telegram error [${chatId}]:`, p.description); resolve(null); }
+          else {
+            const desc = String(p.description || '');
+            // Permanently invalid chat ids (wrong/stale id, deleted account):
+            // these can NEVER be reached, so prune them to stop log-flooding.
+            const invalid =
+              /chat not found/i.test(desc) ||
+              /user is deactivated/i.test(desc) ||
+              /PEER_ID_INVALID/i.test(desc) ||
+              /group chat was (?:upgraded|deactivated)/i.test(desc);
+            // "bot was blocked" can be undone by the user later, so don't unlink —
+            // just log it once per run to avoid spam.
+            const blocked = /bot was blocked|bot can't initiate/i.test(desc);
+            if (invalid) {
+              pruneDeadChatId(chatId, desc);
+            } else if (blocked) {
+              if (!_prunedChatIds.has(String(chatId))) {
+                _prunedChatIds.add(String(chatId));
+                console.warn(`Telegram: ${chatId} has blocked the bot — ${desc}`);
+              }
+            } else {
+              console.error(`Telegram error [${chatId}]:`, desc);
+            }
+            resolve(null);
+          }
         } catch (e) { console.error('Telegram parse error:', e); resolve(null); }
       });
     });
