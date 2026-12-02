@@ -23,6 +23,26 @@ const PERM_TABLE = {
   sms: 'sms_user_permissions',
 };
 
+// allowed_checksheets differs by table: some are TEXT[] (udt _text), some JSONB.
+// Detect once per table so we use the right containment operator. Cached per run.
+const _colTypeCache = {};
+async function allowedColIsArray(table) {
+  if (table in _colTypeCache) return _colTypeCache[table];
+  let isArray = true; // default to TEXT[] (the oldest tables use it)
+  try {
+    const { rows } = await query(
+      `SELECT udt_name FROM information_schema.columns
+        WHERE table_name = $1 AND column_name = 'allowed_checksheets' LIMIT 1`,
+      [table]
+    );
+    if (rows[0]) isArray = rows[0].udt_name === '_text' || rows[0].udt_name === '_varchar';
+  } catch (e) {
+    console.error(`allowedColIsArray(${table}) error:`, e.message);
+  }
+  _colTypeCache[table] = isArray;
+  return isArray;
+}
+
 /**
  * Chat IDs of users who are linked (telegram_chat_id set) and whose Allowed
  * Checksheets for `module` include `permissionKey`.
@@ -40,9 +60,13 @@ async function getPermissionLinkedChatIds(module, permissionKey) {
   const table = PERM_TABLE[module];
   if (!table || !permissionKey) return [];
   try {
+    const isArray = await allowedColIsArray(table);
+    // Containment check: TEXT[] uses `$1 = ANY(col)`, JSONB uses `col @> to_jsonb($1)`.
     // LEFT JOIN so users with no permission row (NULL allowed_checksheets => all)
-    // are included. The JSONB containment check `allowed_checksheets @> to_jsonb(key)`
-    // is true only when the array explicitly lists the key.
+    // are included.
+    const contains = isArray
+      ? '$1 = ANY(p.allowed_checksheets)'
+      : 'p.allowed_checksheets @> to_jsonb($1::text)';
     const { rows } = await query(
       `SELECT u.telegram_chat_id
          FROM users u
@@ -52,7 +76,7 @@ async function getPermissionLinkedChatIds(module, permissionKey) {
           AND u.telegram_chat_id <> ''
           AND (
             p.allowed_checksheets IS NULL
-            OR p.allowed_checksheets @> to_jsonb($1::text)
+            OR ${contains}
           )`,
       [permissionKey]
     );
