@@ -4,6 +4,7 @@
 const https = require('https');
 const { AsyncLocalStorage } = require('async_hooks');
 const { query } = require('../config/database');
+const { getPermissionLinkedChatIds } = require('./permissionNotify');
 
 const BOT_TOKEN       = process.env.TELEGRAM_BOT_TOKEN;
 const DEFAULT_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -115,12 +116,21 @@ async function getChatIdsForType(typeKey) {
   const s = new Set();
   if (DEFAULT_CHAT_ID) s.add(DEFAULT_CHAT_ID);
   try {
+    // A recipient receives an HBM sheet only if they are an admin (gets everything)
+    // or explicitly subscribed to this sheet. An unset subscription (checksheet_types
+    // NULL/empty) means NO HBM notifications — matching SMS behaviour — so recipients
+    // are not flooded with sheets they never subscribed to.
     const { rows } = await query(
       `SELECT chat_id FROM telegram_recipients
-       WHERE is_active = true AND (is_admin = true OR checksheet_types IS NULL OR $1 = ANY(checksheet_types))`,
+       WHERE is_active = true AND (is_admin = true OR $1 = ANY(checksheet_types))`,
       [typeKey]
     );
     rows.forEach((r) => s.add(r.chat_id));
+
+    // Fix B: users linked via users.telegram_chat_id receive the sheets in their
+    // Allowed Checksheets. For HBM the notify typeKey equals the permission key.
+    const linked = await getPermissionLinkedChatIds('hbm', typeKey);
+    linked.forEach((id) => s.add(id));
   } catch (err) {
     console.error('getChatIdsForType error, falling back:', err.message);
     try {

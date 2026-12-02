@@ -14,7 +14,7 @@ class UserController {
    */
   static async createUser(req, res) {
     try {
-      const { username, password, role, user_type, is_active } = req.body;
+      const { username, password, role, user_type, is_active, telegram_chat_id } = req.body;
 
       // Validation
       if (!username || !password || !role) {
@@ -48,17 +48,22 @@ class UserController {
         });
       }
 
+      const chatId = telegram_chat_id !== undefined && String(telegram_chat_id).trim() !== ''
+        ? String(telegram_chat_id).trim()
+        : null;
+
       // Create user
       const userResult = await query(
-        `INSERT INTO users (username, password, role, user_type, is_active)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, username, role, user_type, is_active, created_at`,
+        `INSERT INTO users (username, password, role, user_type, is_active, telegram_chat_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, username, role, user_type, is_active, telegram_chat_id, created_at`,
         [
           username.trim(),
           password,
           role,
           effectiveUserType,
-          is_active !== false ? true : false
+          is_active !== false ? true : false,
+          chatId
         ]
       );
 
@@ -73,6 +78,7 @@ class UserController {
           role: newUser.role,
           user_type: newUser.user_type,
           is_active: newUser.is_active,
+          telegram_chat_id: newUser.telegram_chat_id,
           created_at: newUser.created_at
         }
       });
@@ -99,6 +105,7 @@ class UserController {
           u.role,
           u.user_type,
           u.is_active,
+          u.telegram_chat_id,
           u.created_at,
           u.last_login,
           COALESCE(
@@ -142,6 +149,7 @@ class UserController {
           u.username,
           u.role,
           u.is_active,
+          u.telegram_chat_id,
           u.created_at,
           u.last_login,
           COALESCE(
@@ -193,7 +201,7 @@ class UserController {
   static async updateUser(req, res) {
     try {
       const { id } = req.params;
-      const { password, role, user_type, department_ids, is_active } = req.body;
+      const { password, role, user_type, department_ids, is_active, telegram_chat_id } = req.body;
 
       // Check if user exists
       const userCheck = await query('SELECT id FROM users WHERE id = $1', [id]);
@@ -233,6 +241,13 @@ class UserController {
       if (user_type !== undefined && user_type.trim()) {
         updates.push(`user_type = $${paramCount++}`);
         values.push(user_type.trim().toUpperCase().replace(/\s+/g, '_'));
+      }
+
+      // Telegram chat id for permission-driven notifications (empty string clears it)
+      if (telegram_chat_id !== undefined) {
+        const chatId = String(telegram_chat_id).trim();
+        updates.push(`telegram_chat_id = $${paramCount++}`);
+        values.push(chatId === '' ? null : chatId);
       }
 
       // Handle department updates
@@ -302,6 +317,7 @@ class UserController {
           u.username,
           u.role,
           u.is_active,
+          u.telegram_chat_id,
           COALESCE(
             json_agg(
               json_build_object('id', d.id, 'name', d.name)

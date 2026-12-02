@@ -9,8 +9,42 @@
 
 const { query } = require('../config/database');
 const { sendLongMessageToIds } = require('./telegram');
+const { getPermissionLinkedChatIds } = require('./permissionNotify');
 
 const DEFAULT_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+
+// Resolve a notify-key (the subscription key used by dispatch) to the module and
+// the per-user permission key used in <module>_user_permissions.allowed_checksheets.
+//   'hsm:<k>'  -> { module: 'hsm', permKey: '<k>' }
+//   'ptm:<k>'  -> { module: 'ptm', permKey: '<k>' }
+//   'crane:*'  -> null  (crane has no per-sheet permission table here)
+//   '<k>'      -> SMS: notify-key maps back to its route-segment permission key
+let _smsNotifyToPerm = null;
+function smsNotifyKeyToPermKey(notifyKey) {
+  if (!_smsNotifyToPerm) {
+    _smsNotifyToPerm = {};
+    try {
+      const { SMS_NOTIFY_REGISTRY } = require('./smsNotifyRegistry');
+      // registry object-key is the route segment == permission key; .key is notify-key
+      for (const [routeSeg, def] of Object.entries(SMS_NOTIFY_REGISTRY)) {
+        if (def && def.key) _smsNotifyToPerm[def.key] = routeSeg;
+      }
+    } catch (e) { /* registry not loadable: fall back to identity below */ }
+    try {
+      const { CASTER_SHEETS } = require('./smsCasterMotorConfig');
+      // caster object-key == notify-key == permission key
+      for (const k of Object.keys(CASTER_SHEETS)) _smsNotifyToPerm[k] = k;
+    } catch (e) { /* ignore */ }
+  }
+  return _smsNotifyToPerm[notifyKey] || notifyKey;
+}
+
+function resolveModuleAndPermKey(notifyKey) {
+  if (notifyKey.startsWith('hsm:')) return { module: 'hsm', permKey: notifyKey.slice(4) };
+  if (notifyKey.startsWith('ptm:')) return { module: 'ptm', permKey: notifyKey.slice(4) };
+  if (notifyKey.startsWith('crane:')) return null; // no per-sheet permission table
+  return { module: 'sms', permKey: smsNotifyKeyToPermKey(notifyKey) };
+}
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -41,6 +75,19 @@ async function getSmsRecipientIds(sheetKey, hasAlert) {
   } catch (e) {
     console.error('getSmsRecipientIds error:', e.message);
   }
+
+  // Fix B: users linked via users.telegram_chat_id receive the sheets in their
+  // Allowed Checksheets (permission overrides manual subscription).
+  try {
+    const resolved = resolveModuleAndPermKey(sheetKey);
+    if (resolved) {
+      const linked = await getPermissionLinkedChatIds(resolved.module, resolved.permKey);
+      linked.forEach((id) => ids.add(id));
+    }
+  } catch (e) {
+    console.error('getSmsRecipientIds permission-link error:', e.message);
+  }
+
   return [...ids];
 }
 
