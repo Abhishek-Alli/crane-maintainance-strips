@@ -4,6 +4,7 @@
 const https = require('https');
 const { AsyncLocalStorage } = require('async_hooks');
 const { query } = require('../config/database');
+const { getPermissionLinkedChatIds } = require('./permissionNotify');
 
 const BOT_TOKEN       = process.env.TELEGRAM_BOT_TOKEN;
 const DEFAULT_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
@@ -125,6 +126,11 @@ async function getChatIdsForType(typeKey) {
       [typeKey]
     );
     rows.forEach((r) => s.add(r.chat_id));
+
+    // Fix B: users linked via users.telegram_chat_id receive the sheets in their
+    // Allowed Checksheets. For HBM the notify typeKey equals the permission key.
+    const linked = await getPermissionLinkedChatIds('hbm', typeKey);
+    linked.forEach((id) => s.add(id));
   } catch (err) {
     console.error('getChatIdsForType error, falling back:', err.message);
     try {

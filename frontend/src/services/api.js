@@ -381,6 +381,7 @@ export const userAPI = {
   updateCranePermissions: (id, data) => api.put(`/users/${id}/crane-permissions`, data),
   changePassword: (id, password) => api.put(`/users/${id}`, { password }),
   changeModule: (id, user_type) => api.put(`/users/${id}`, { user_type }),
+  setTelegramChatId: (id, telegram_chat_id) => api.put(`/users/${id}`, { telegram_chat_id }),
   getHodPermissions: (id) => api.get(`/users/${id}/hod-permissions`),
   updateHodPermissions: (id, data) => api.put(`/users/${id}/hod-permissions`, data),
   getHsmPermissions: (id) => api.get(`/users/${id}/hsm-permissions`),

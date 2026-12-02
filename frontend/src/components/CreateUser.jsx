@@ -591,6 +591,56 @@ function ChangePasswordPanel({ userId, username, onClose }) {
   );
 }
 
+// ─── Telegram Chat ID Panel ─────────────────────────────────────────────────
+function TelegramChatPanel({ userId, username, currentChatId, onClose, onSaved }) {
+  const [chatId, setChatId] = useState(currentChatId || '');
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    const value = chatId.trim();
+    setSaving(true);
+    try {
+      await userAPI.setTelegramChatId(userId, value);
+      onSaved?.(userId, value || null);
+      toast.success(value
+        ? `Telegram linked for "${username}" — alerts limited to allowed checksheets`
+        : `Telegram unlinked for "${username}"`);
+      onClose();
+    } catch {
+      toast.error('Failed to save Telegram Chat ID');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 pt-3 border-t border-gray-200 space-y-3">
+      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">Telegram Chat ID</p>
+      <input
+        type="text"
+        value={chatId}
+        onChange={e => setChatId(e.target.value)}
+        placeholder="e.g., 123456789"
+        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+      />
+      <p className="text-xs text-gray-500">
+        When set, this user receives Telegram alerts only for the checksheets allowed to them.
+        Leave blank to unlink (no permission-based alerts).
+      </p>
+      <div className="flex gap-2">
+        <button type="button" onClick={handleSave} disabled={saving}
+          className="flex-1 py-1.5 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors">
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+        <button type="button" onClick={onClose}
+          className="px-4 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition-colors">
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Component ─────────────────────────────────────────────────────────
 const CreateUser = ({ user }) => {
   const [submitting, setSubmitting]   = useState(false);
@@ -655,6 +705,7 @@ const CreateUser = ({ user }) => {
     password: '',
     user_type: '',
     is_active: true,
+    telegram_chat_id: '',
   });
 
   // null = all sheets allowed; array = specific sheets enabled
@@ -706,6 +757,7 @@ const CreateUser = ({ user }) => {
         role:      formData.user_type === 'ADMIN' ? 'ADMIN' : 'OPERATOR',
         user_type: formData.user_type,
         is_active: formData.is_active,
+        telegram_chat_id: (formData.telegram_chat_id || '').trim(),
       });
 
       if (data.success) {
@@ -727,7 +779,7 @@ const CreateUser = ({ user }) => {
 
         toast.success(`User "${formData.username}" created successfully!`);
         setCreatedUsers(prev => [data.data, ...prev]);
-        setFormData({ username: '', password: '', user_type: '', is_active: true });
+        setFormData({ username: '', password: '', user_type: '', is_active: true, telegram_chat_id: '' });
         setCreateSheets(null);
         setShowCreateForm(false);
       }
@@ -739,13 +791,17 @@ const CreateUser = ({ user }) => {
   };
 
   const openCreateForm = () => {
-    setFormData({ username: '', password: '', user_type: '', is_active: true });
+    setFormData({ username: '', password: '', user_type: '', is_active: true, telegram_chat_id: '' });
     setCreateSheets(null);
     setShowCreateForm(true);
   };
 
   const handleModuleChanged = (userId, newType) => {
     setCreatedUsers(prev => prev.map(u => u.id === userId ? { ...u, user_type: newType } : u));
+  };
+
+  const handleChatIdChanged = (userId, chatId) => {
+    setCreatedUsers(prev => prev.map(u => u.id === userId ? { ...u, telegram_chat_id: chatId } : u));
   };
 
   const handleDeleteUser = async (userId, username) => {
@@ -903,6 +959,13 @@ const CreateUser = ({ user }) => {
                 'Change Password',
                 () => openPanel(u.id, 'pwd')
               )}
+              {actionBtn(
+                panelOpen && expandedId?.panel === 'telegram',
+                'bg-sky-100 text-sky-700 hover:bg-sky-200',
+                'bg-sky-700 text-white',
+                u.telegram_chat_id ? 'Telegram ✓' : 'Telegram',
+                () => openPanel(u.id, 'telegram')
+              )}
               <button
                 type="button"
                 onClick={() => handleDeleteUser(u.id, u.username)}
@@ -965,6 +1028,11 @@ const CreateUser = ({ user }) => {
               {expandedId?.panel === 'pwd' && (
                 <ChangePasswordPanel userId={u.id} username={u.username} onClose={closePanel} />
               )}
+              {expandedId?.panel === 'telegram' && (
+                <TelegramChatPanel userId={u.id} username={u.username}
+                  currentChatId={u.telegram_chat_id || ''}
+                  onClose={closePanel} onSaved={handleChatIdChanged} />
+              )}
             </td>
           </tr>
         )}
@@ -1024,6 +1092,16 @@ const CreateUser = ({ user }) => {
                 placeholder="Min 6 characters" required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
               <p className="text-xs text-gray-500 mt-1">Min 6 characters</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Telegram Chat ID <span className="text-gray-400 font-normal">(optional)</span>
+              </label>
+              <input type="text" name="telegram_chat_id" value={formData.telegram_chat_id} onChange={handleChange}
+                placeholder="e.g., 123456789"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
+              <p className="text-xs text-gray-500 mt-1">If set, this user gets Telegram alerts only for the checksheets allowed to them.</p>
             </div>
 
             <div>
