@@ -115,9 +115,13 @@ async function getChatIdsForType(typeKey) {
   const s = new Set();
   if (DEFAULT_CHAT_ID) s.add(DEFAULT_CHAT_ID);
   try {
+    // A recipient receives an HBM sheet only if they are an admin (gets everything)
+    // or explicitly subscribed to this sheet. An unset subscription (checksheet_types
+    // NULL/empty) means NO HBM notifications — matching SMS behaviour — so recipients
+    // are not flooded with sheets they never subscribed to.
     const { rows } = await query(
       `SELECT chat_id FROM telegram_recipients
-       WHERE is_active = true AND (is_admin = true OR checksheet_types IS NULL OR $1 = ANY(checksheet_types))`,
+       WHERE is_active = true AND (is_admin = true OR $1 = ANY(checksheet_types))`,
       [typeKey]
     );
     rows.forEach((r) => s.add(r.chat_id));
