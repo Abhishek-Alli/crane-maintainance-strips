@@ -20,7 +20,16 @@ export default function Electrical() {
       .then(res => {
         const userData = res.data?.data;
         setUser(userData);
-        const allowed = userData?.sms_allowed_checksheets;
+        let allowed = userData?.sms_allowed_checksheets;
+
+        // Parse JSON if it's a string
+        if (typeof allowed === 'string') {
+          try {
+            allowed = JSON.parse(allowed);
+          } catch (e) {
+            allowed = null;
+          }
+        }
 
         // If allowed_checksheets is NULL, show all; otherwise filter
         if (allowed === null) {
