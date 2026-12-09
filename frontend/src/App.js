@@ -357,6 +357,7 @@ function App() {
     isAdminUser || ptmAllowedSheets === null || (Array.isArray(ptmAllowedSheets) && ptmAllowedSheets.includes(key));
   const canAccessSmsSheet = (key) =>
     isAdminUser || smsAllowedSheets === null || (Array.isArray(smsAllowedSheets) && smsAllowedSheets.includes(key));
+  const smsSheetsForUser = isAdminUser ? null : smsAllowedSheets;
 
   // Nav colors based on module
   const navBg        = isOnAdminRoute ? 'bg-slate-900'         : isOnHBMRoute ? 'bg-emerald-600'       : isOnHSMRoute ? 'bg-indigo-600'       : isOnPTMRoute ? 'bg-blue-700'       : isOnSMSRoute ? 'bg-amber-600'       : isOnHODRoute ? 'bg-red-700'        : 'bg-blue-600';
@@ -1389,7 +1390,7 @@ function App() {
           {/* ========== SMS ROUTES ========== */}
           <Route
             path="/sms/dashboard"
-            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={isAdminUser ? null : smsAllowedSheets} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
+            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={smsSheetsForUser} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
           />
           <Route path="/sms/breakdown-analysis/new"    element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
           <Route path="/sms/breakdown-analysis/history" element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisHistory /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
@@ -1795,7 +1796,7 @@ function App() {
             path="/sms/electrical"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <Electrical allowedSheets={isAdminUser ? null : smsAllowedSheets} />
+                <Electrical allowedSheets={smsSheetsForUser} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1807,7 +1808,7 @@ function App() {
             path="/sms/fc-ccm-pump-house"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <FcCcmPumpHouse />
+                <FcCcmPumpHouse allowedSheets={smsSheetsForUser} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1819,7 +1820,7 @@ function App() {
             path="/sms/billet-slab-caster"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <BilletSlabCaster />
+                <BilletSlabCaster allowedSheets={smsSheetsForUser} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1831,7 +1832,7 @@ function App() {
             path="/sms/billet-caster"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <BilletCaster />
+                <BilletCaster allowedSheets={smsSheetsForUser} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1843,7 +1844,7 @@ function App() {
             path="/sms/slab-caster"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <SlabCaster />
+                <SlabCaster allowedSheets={smsSheetsForUser} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1852,12 +1853,12 @@ function App() {
             }
           />
           {[
-            ['/sms/main-pcc-room', <MainPccRoom />],
-            ['/sms/mechanical', <SmsMechanical allowedSheets={isAdminUser ? null : smsAllowedSheets} />],
+            ['/sms/main-pcc-room', <MainPccRoom allowedSheets={smsSheetsForUser} />],
+            ['/sms/mechanical', <SmsMechanical allowedSheets={smsSheetsForUser} />],
             ['/sms/ccm', <Ccm />],
             ['/sms/ccm-combo', <CcmCombo />],
             ['/sms/download', <SmsDownload />],
-            ['/sms/furnace-side', <FurnaceSide />],
+            ['/sms/furnace-side', <FurnaceSide allowedSheets={smsSheetsForUser} />],
             ['/sms/furnace-stand-by/new', <FurnaceStandByForm />],
             ['/sms/furnace-stand-by/history', <FurnaceStandByHistory />],
             ['/sms/furnace-stand-by/:id/edit', <FurnaceStandByForm />],

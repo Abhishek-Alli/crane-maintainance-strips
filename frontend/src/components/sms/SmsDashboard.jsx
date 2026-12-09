@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ModuleDashboard from '../shared/ModuleDashboard';
 import { Cog, Zap, Factory } from 'lucide-react';
 import { smsAPI } from '../../services/api';
+import { MECHANICAL_KEYS, ELECTRICAL_KEYS, canAccessSms } from './smsSheetAccess';
 import {
   SCHEDULE_STATUS_STYLE,
   craneLabel,
@@ -263,6 +264,7 @@ const DASHBOARD_ACTIONS = [
     sub: 'EOT Crane · Crucible · Poker · Pump House · Scrap Trolly · Ladle Car · Pollution · DM Unit',
     primary: true,
     icon: Cog,
+    keys: MECHANICAL_KEYS,
   },
   {
     to: '/sms/electrical',
@@ -270,6 +272,7 @@ const DASHBOARD_ACTIONS = [
     sub: 'Furnace Side · Main PCC Room · Pump House · Billet and Slab Caster',
     primary: true,
     icon: Zap,
+    keys: ELECTRICAL_KEYS,
   },
   {
     to: '/sms/ccm',
@@ -281,13 +284,6 @@ const DASHBOARD_ACTIONS = [
 ];
 
 export default function SmsDashboard({ allowedSheets }) {
-  const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);
-
-  const filteredMechanical = MECHANICAL_ACTIONS.filter(a => {
-    if (a.to && a.to.includes('mechanical')) return true; // Category links always visible
-    if (!a.key) return true; // No key = always visible
-    return canAccess(a.key);
-  });
-
-  return <ModuleDashboard module="sms" extraActions={DASHBOARD_ACTIONS} overrideActions={filteredMechanical} />;
+  const actions = DASHBOARD_ACTIONS.filter((a) => !a.keys || canAccessSms(allowedSheets, a.keys));
+  return <ModuleDashboard module="sms" extraActions={actions} />;
 }
