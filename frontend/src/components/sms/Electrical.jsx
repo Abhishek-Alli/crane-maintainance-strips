@@ -11,39 +11,9 @@ const ELECTRICAL_SHEETS = [
   { key: 'eot-crane-electrical', label: 'EOT Crane', sub: 'Electrical maintenance · cabin · hoist · LT · CT', icon: Construction, color: 'purple', sheet: 'eot-crane-electrical', fill: '/sms/eot-crane-electrical/new', history: '/sms/eot-crane-electrical/history' },
 ];
 
-export default function Electrical() {
-  const [user, setUser] = useState(null);
-  const [visibleSheets, setVisibleSheets] = useState(ELECTRICAL_SHEETS);
-
-  useEffect(() => {
-    userAPI.getMe?.()
-      .then(res => {
-        const userData = res.data?.data;
-        setUser(userData);
-        let allowed = userData?.sms_allowed_checksheets;
-
-        // Parse JSON if it's a string
-        if (typeof allowed === 'string') {
-          try {
-            allowed = JSON.parse(allowed);
-          } catch (e) {
-            allowed = null;
-          }
-        }
-
-        // If allowed_checksheets is NULL, show all; otherwise filter
-        if (allowed === null) {
-          setVisibleSheets(ELECTRICAL_SHEETS);
-        } else if (Array.isArray(allowed)) {
-          const allowedSet = new Set(allowed);
-          const filtered = ELECTRICAL_SHEETS.filter(sheet => allowedSet.has(sheet.key));
-          setVisibleSheets(filtered);
-        } else {
-          setVisibleSheets([]);
-        }
-      })
-      .catch(() => setVisibleSheets(ELECTRICAL_SHEETS));
-  }, []);
+export default function Electrical({ allowedSheets }) {
+  const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);
+  const visibleSheets = ELECTRICAL_SHEETS.filter(sheet => !sheet.key || canAccess(sheet.key));
 
   return (
     <SmsSheetPage title="ELECTRICAL" back="Dashboard" backTo="/sms/dashboard">

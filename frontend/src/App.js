@@ -1389,7 +1389,7 @@ function App() {
           {/* ========== SMS ROUTES ========== */}
           <Route
             path="/sms/dashboard"
-            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
+            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={isAdminUser ? null : smsAllowedSheets} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
           />
           <Route path="/sms/breakdown-analysis/new"    element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
           <Route path="/sms/breakdown-analysis/history" element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisHistory /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
@@ -1795,7 +1795,7 @@ function App() {
             path="/sms/electrical"
             element={
               user && (isSMSUser || isAdminUser) ? (
-                <Electrical />
+                <Electrical allowedSheets={isAdminUser ? null : smsAllowedSheets} />
               ) : user ? (
                 <Navigate to="/sms/dashboard" replace />
               ) : (
@@ -1853,7 +1853,7 @@ function App() {
           />
           {[
             ['/sms/main-pcc-room', <MainPccRoom />],
-            ['/sms/mechanical', <SmsMechanical />],
+            ['/sms/mechanical', <SmsMechanical allowedSheets={isAdminUser ? null : smsAllowedSheets} />],
             ['/sms/ccm', <Ccm />],
             ['/sms/ccm-combo', <CcmCombo />],
             ['/sms/download', <SmsDownload />],

@@ -297,36 +297,14 @@ const SMS_SHEET_MAPPING = {
   'caster-motor': 'caster-motor',
 };
 
-export default function SmsDashboard() {
-  const [user, setUser] = useState(null);
-  const [filteredMechanical, setFilteredMechanical] = useState(MECHANICAL_ACTIONS);
-  const [filteredElectrical, setFilteredElectrical] = useState([]);
-  const [filteredCCM, setFilteredCCM] = useState([]);
+export default function SmsDashboard({ allowedSheets }) {
+  const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);
 
-  useEffect(() => {
-    userAPI.getMe?.()
-      .then(res => {
-        const userData = res.data?.data;
-        setUser(userData);
-
-        const allowed = userData?.sms_allowed_checksheets;
-        const allowedSheets = new Set(
-          allowed === null ? Object.values(SMS_SHEET_MAPPING) : (Array.isArray(allowed) ? allowed : [])
-        );
-
-        // Filter MECHANICAL_ACTIONS: Show all items if null, otherwise filter by permission
-        if (allowed !== null && Array.isArray(allowed)) {
-          const mechanicalFiltered = MECHANICAL_ACTIONS.filter(a => {
-            const sheetKey = Object.entries(SMS_SHEET_MAPPING).find(([,v]) => a.to.includes(v))?.[1];
-            return sheetKey ? allowedSheets.has(sheetKey) : true;
-          });
-          setFilteredMechanical(mechanicalFiltered);
-        } else {
-          setFilteredMechanical(MECHANICAL_ACTIONS);
-        }
-      })
-      .catch(() => setUser(null));
-  }, []);
+  const filteredMechanical = MECHANICAL_ACTIONS.filter(a => {
+    if (a.to && a.to.includes('mechanical')) return true; // Category links always visible
+    if (!a.key) return true; // No key = always visible
+    return canAccess(a.key);
+  });
 
   return <ModuleDashboard module="sms" extraActions={DASHBOARD_ACTIONS} overrideActions={filteredMechanical} />;
 }

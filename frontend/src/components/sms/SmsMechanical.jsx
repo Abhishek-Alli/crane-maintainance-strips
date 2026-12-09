@@ -19,39 +19,9 @@ const MECHANICAL_SHEETS = [
   { key: 'dm-unit', label: 'DM Unit Check List', sub: 'Furnace · DM Water · Heat Exchanger', icon: Waves, color: 'purple', sheet: 'dm-unit', fill: '/sms/dm-unit/new', history: '/sms/dm-unit/history' },
 ];
 
-export default function SmsMechanical() {
-  const [user, setUser] = useState(null);
-  const [visibleSheets, setVisibleSheets] = useState(MECHANICAL_SHEETS);
-
-  useEffect(() => {
-    userAPI.getMe?.()
-      .then(res => {
-        const userData = res.data?.data;
-        setUser(userData);
-        let allowed = userData?.sms_allowed_checksheets;
-
-        // Parse JSON if it's a string
-        if (typeof allowed === 'string') {
-          try {
-            allowed = JSON.parse(allowed);
-          } catch (e) {
-            allowed = null;
-          }
-        }
-
-        // If allowed_checksheets is NULL, show all; otherwise filter
-        if (allowed === null) {
-          setVisibleSheets(MECHANICAL_SHEETS);
-        } else if (Array.isArray(allowed)) {
-          const allowedSet = new Set(allowed);
-          const filtered = MECHANICAL_SHEETS.filter(sheet => allowedSet.has(sheet.key));
-          setVisibleSheets(filtered);
-        } else {
-          setVisibleSheets([]);
-        }
-      })
-      .catch(() => setVisibleSheets(MECHANICAL_SHEETS));
-  }, []);
+export default function SmsMechanical({ allowedSheets }) {
+  const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);
+  const visibleSheets = MECHANICAL_SHEETS.filter(sheet => !sheet.key || canAccess(sheet.key));
 
   return (
     <>
