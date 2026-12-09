@@ -11,7 +11,7 @@ const MECHANICAL_SHEETS = [
   { key: 'eot-crane-maintenance', label: 'EOT Crane Schedule', sub: 'Calendar · plan cranes by date', icon: CalendarDays, color: 'violet', to: '/sms/eot-crane-maintenance/calendar' },
   { key: 'crucible-maintenance', label: 'Crucible Maintenance', sub: 'Furnace · Coating · Coil In / Coil Out', icon: Flame, color: 'orange', sheet: 'crucible', fill: '/sms/crucible-maintenance/new', history: '/sms/crucible-maintenance/history' },
   { key: 'poker-maintenance', label: 'Hyd Poker Maintenance', sub: 'Furnace · Hydraulic Poker', icon: Wrench, color: 'cyan', sheet: 'poker', fill: '/sms/poker-maintenance/new', history: '/sms/poker-maintenance/history' },
-  { key: 'pump-house', label: 'Pump House — Mechanical', sub: 'Furnace and CCM · Area · Pump', icon: Droplets, color: 'blue', sheet: 'pump-house', fill: '/sms/pump-house/new', history: '/sms/pump-house/history' },
+  { key: 'pump-house-motor', label: 'Pump House — Mechanical', sub: 'Furnace and CCM · Area · Pump', icon: Droplets, color: 'blue', sheet: 'pump-house', fill: '/sms/pump-house/new', history: '/sms/pump-house/history' },
   { key: 'patching', label: 'Patching', sub: 'Furnace · Lining · Air Pressure', icon: BrickWall, color: 'rose', sheet: 'patching', fill: '/sms/patching/new', history: '/sms/patching/history' },
   { key: 'scrap-trolly', label: 'Scrap Transfer Trolly', sub: 'Furnace · Gear Box · Hydraulic Power Pack', icon: ShoppingCart, color: 'teal', sheet: 'scrap-trolly', fill: '/sms/scrap-trolly/new', history: '/sms/scrap-trolly/history' },
   { key: 'ladle-car', label: 'Ladle Car — Mechanical', sub: 'Furnace · Gear Box 1 & 2 · Wheel', icon: Train, color: 'amber', sheet: 'ladle-car', fill: '/sms/ladle-car/new', history: '/sms/ladle-car/history' },
