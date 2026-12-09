@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Cog, CalendarDays, Flame, Wrench, Droplets, BrickWall, ShoppingCart, Train, Factory, Waves,
 } from 'lucide-react';
 import SmsSheetCard, { SmsSheetPage } from './SmsSheetCard';
 import { TodaySchedule, RecentEotCrane } from './SmsDashboard';
-import { userAPI } from '../../services/api';
 
 const MECHANICAL_SHEETS = [
   { key: 'eot-crane-maintenance', label: 'EOT Crane Maintenance', sub: 'Mechanical · LT · CT · Main Hoist', icon: Cog, color: 'indigo', sheet: 'eot-crane', fill: '/sms/eot-crane-maintenance/new', history: '/sms/eot-crane-maintenance/history' },

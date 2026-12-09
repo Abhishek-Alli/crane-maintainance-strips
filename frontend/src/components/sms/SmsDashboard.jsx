@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import ModuleDashboard from '../shared/ModuleDashboard';
 import { Cog, Zap, Factory } from 'lucide-react';
-import { smsAPI, userAPI } from '../../services/api';
+import { smsAPI } from '../../services/api';
 import {
   SCHEDULE_STATUS_STYLE,
   craneLabel,
@@ -279,23 +279,6 @@ const DASHBOARD_ACTIONS = [
     icon: Factory,
   },
 ];
-
-const SMS_SHEET_MAPPING = {
-  'eot-crane-maintenance': 'eot-crane-maintenance',
-  'eot-crane-electrical': 'eot-crane-electrical',
-  'crucible-maintenance': 'crucible-maintenance',
-  'poker-maintenance': 'poker-maintenance',
-  'pump-house': 'pump-house',
-  'patching': 'patching',
-  'scrap-trolly': 'scrap-trolly',
-  'ladle-car': 'ladle-car',
-  'pollution': 'pollution',
-  'dm-unit': 'dm-unit',
-  'electrical': 'electrical',
-  'ccm-motor': 'ccm-motor',
-  'ccm-pump-house': 'ccm-pump-house',
-  'caster-motor': 'caster-motor',
-};
 
 export default function SmsDashboard({ allowedSheets }) {
   const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);

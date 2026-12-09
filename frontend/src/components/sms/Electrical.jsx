@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Flame, Factory, Plug, Cog, Construction } from 'lucide-react';
 import SmsSheetCard, { SmsSheetPage } from './SmsSheetCard';
-import { userAPI } from '../../services/api';
 
 const ELECTRICAL_SHEETS = [
   { key: 'furnace-side', label: 'FURNACE SIDE', sub: 'Stand By · Bundle Press · Motor Panel · Poker · Transformer', icon: Flame, color: 'orange', to: '/sms/furnace-side' },
