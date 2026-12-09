@@ -1,0 +1,25 @@
+>>> SERVER.JS LOADED <<<
+>>> REPORT ROUTES LOADED <<<
+EXPORTING REPORT CONTROLLER: [class ReportController]
+reportController: [class ReportController]
+preview: [AsyncFunction: getReportPreview]
+excel: [AsyncFunction: exportReportToExcel]
+pdf: [AsyncFunction: exportReportToPDF]
+reportController: [class ReportController]
+
+========================================
+Crane Maintenance API
+Port: 5001
+Environment: development
+========================================
+    
+  Cron Jobs:
+    - Maintenance Due Alert      → 09:00 AM IST
+    - Daily Inspection Summary   → 06:00 PM IST
+    - HBM Daily Status Summary   → 07:00 PM IST
+    - HBM Data Cleanup (1yr)     → 02:30 AM IST
+::1 - - [04/Aug/2026:19:10:33 +0000] "GET /hbm/breakdown-reasons?q=rhf HTTP/1.1" 404 48 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8875"
+::1 - - [04/Aug/2026:19:10:59 +0000] "GET /hbm/breakdown-reasons?q=r HTTP/1.1" 404 48 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8875"
+::1 - - [04/Aug/2026:19:11:12 +0000] "GET /hbm/breakdown HTTP/1.1" 404 48 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8875"
+::1 - - [04/Aug/2026:19:11:16 +0000] "GET /api/hbm/breakdown-reasons?q=r HTTP/1.1" 401 62 "-" "curl/8.16.0"
+::1 - - [04/Aug/2026:19:11:16 +0000] "GET /hbm/breakdown-reasons?q=r HTTP/1.1" 404 48 "-" "curl/8.16.0"

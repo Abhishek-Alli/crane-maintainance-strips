@@ -369,6 +369,7 @@ function CranePermissionsPanel({ userId, onClose, craneSections }) {
 function ModulePermissionsPanel({ userId, sheets, getPerms, savePerms, accentClass, buttonClass, onClose }) {
   const [perms, setPerms] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [showAllSheets, setShowAllSheets] = useState(false);
 
   useEffect(() => {
     getPerms(userId)
@@ -394,6 +395,7 @@ function ModulePermissionsPanel({ userId, sheets, getPerms, savePerms, accentCla
 
   const allAllowed = perms.allowed_checksheets === null;
   const selectedSet = new Set(perms.allowed_checksheets ?? sheets.map(t => t.key));
+  const displayedSheets = showAllSheets ? sheets : sheets.filter(s => selectedSet.has(s.key));
 
   const toggleSheet = (key) => {
     const next = new Set(selectedSet);
@@ -426,12 +428,17 @@ function ModulePermissionsPanel({ userId, sheets, getPerms, savePerms, accentCla
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">Allowed Checksheets</p>
-          <button type="button" onClick={toggleAll} className="text-xs text-blue-600 hover:underline font-medium">
-            {allAllowed ? 'Deselect All' : 'Select All'}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setShowAllSheets(!showAllSheets)} className="text-xs text-gray-600 hover:underline font-medium">
+              {showAllSheets ? 'Show Only Allowed' : 'Show All'}
+            </button>
+            <button type="button" onClick={toggleAll} className="text-xs text-blue-600 hover:underline font-medium">
+              {allAllowed ? 'Deselect All' : 'Select All'}
+            </button>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-1">
-          {sheets.map(({ key, label }) => {
+          {displayedSheets.map(({ key, label }) => {
             const isOn = allAllowed || selectedSet.has(key);
             return (
               <label key={key}
@@ -444,6 +451,9 @@ function ModulePermissionsPanel({ userId, sheets, getPerms, savePerms, accentCla
             );
           })}
         </div>
+        {displayedSheets.length === 0 && (
+          <p className="text-xs text-gray-500 mt-1">No checksheets assigned yet.</p>
+        )}
         {perms.allowed_checksheets !== null && perms.allowed_checksheets.length === 0 && (
           <p className="text-xs text-red-500 mt-1">At least one must be selected.</p>
         )}

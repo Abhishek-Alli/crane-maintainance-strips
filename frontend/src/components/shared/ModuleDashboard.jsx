@@ -18,7 +18,7 @@ const formatDowntime = (mins) => {
   return `${h}h ${rem}m`;
 };
 
-export default function ModuleDashboard({ module: moduleKey = 'sms', extraActions = [], children }) {
+export default function ModuleDashboard({ module: moduleKey = 'sms', extraActions = [], overrideActions = null, children }) {
   const mod = getBreakdownModule(moduleKey);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +34,7 @@ export default function ModuleDashboard({ module: moduleKey = 'sms', extraAction
     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
   });
 
-  const actions = [
+  const actions = overrideActions || [
     {
       to: `${mod.base}/breakdown-analysis/new`,
       label: 'Breakdown Analysis Report',

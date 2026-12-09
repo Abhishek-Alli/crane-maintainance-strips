@@ -372,6 +372,7 @@ export const hbmAPI = {
    USER API
 ============================= */
 export const userAPI = {
+  getMe: () => api.get('/auth/me'),
   getAll: () => api.get('/users'),
   create: (data) => api.post('/users/create', data),
   delete: (id) => api.delete(`/users/${id}`),

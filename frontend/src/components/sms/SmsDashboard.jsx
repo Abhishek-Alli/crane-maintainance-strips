@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ModuleDashboard from '../shared/ModuleDashboard';
 import { Cog, Zap, Factory } from 'lucide-react';
-import { smsAPI } from '../../services/api';
+import { smsAPI, userAPI } from '../../services/api';
 import {
   SCHEDULE_STATUS_STYLE,
   craneLabel,
@@ -280,6 +280,53 @@ const DASHBOARD_ACTIONS = [
   },
 ];
 
+const SMS_SHEET_MAPPING = {
+  'eot-crane-maintenance': 'eot-crane-maintenance',
+  'eot-crane-electrical': 'eot-crane-electrical',
+  'crucible-maintenance': 'crucible-maintenance',
+  'poker-maintenance': 'poker-maintenance',
+  'pump-house': 'pump-house',
+  'patching': 'patching',
+  'scrap-trolly': 'scrap-trolly',
+  'ladle-car': 'ladle-car',
+  'pollution': 'pollution',
+  'dm-unit': 'dm-unit',
+  'electrical': 'electrical',
+  'ccm-motor': 'ccm-motor',
+  'ccm-pump-house': 'ccm-pump-house',
+  'caster-motor': 'caster-motor',
+};
+
 export default function SmsDashboard() {
-  return <ModuleDashboard module="sms" extraActions={DASHBOARD_ACTIONS} />;
+  const [user, setUser] = useState(null);
+  const [filteredMechanical, setFilteredMechanical] = useState(MECHANICAL_ACTIONS);
+  const [filteredElectrical, setFilteredElectrical] = useState([]);
+  const [filteredCCM, setFilteredCCM] = useState([]);
+
+  useEffect(() => {
+    userAPI.getMe?.()
+      .then(res => {
+        const userData = res.data?.data;
+        setUser(userData);
+
+        const allowed = userData?.sms_allowed_checksheets;
+        const allowedSheets = new Set(
+          allowed === null ? Object.values(SMS_SHEET_MAPPING) : (Array.isArray(allowed) ? allowed : [])
+        );
+
+        // Filter MECHANICAL_ACTIONS: Show all items if null, otherwise filter by permission
+        if (allowed !== null && Array.isArray(allowed)) {
+          const mechanicalFiltered = MECHANICAL_ACTIONS.filter(a => {
+            const sheetKey = Object.entries(SMS_SHEET_MAPPING).find(([,v]) => a.to.includes(v))?.[1];
+            return sheetKey ? allowedSheets.has(sheetKey) : true;
+          });
+          setFilteredMechanical(mechanicalFiltered);
+        } else {
+          setFilteredMechanical(MECHANICAL_ACTIONS);
+        }
+      })
+      .catch(() => setUser(null));
+  }, []);
+
+  return <ModuleDashboard module="sms" extraActions={DASHBOARD_ACTIONS} overrideActions={filteredMechanical} />;
 }

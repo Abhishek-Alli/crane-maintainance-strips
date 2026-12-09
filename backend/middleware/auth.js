@@ -79,7 +79,7 @@ const authenticate = async (req, res, next) => {
       });
     }
 
-    // Get user from database
+    // Get user from database (with module permissions)
    const result = await query(
   `SELECT
     u.id,
@@ -88,9 +88,17 @@ const authenticate = async (req, res, next) => {
     u.department_id,
     u.user_type,
     COALESCE(r.name::text, u.role::text) AS role_name,
-    r.permissions
+    r.permissions,
+    hp.allowed_checksheets AS hbm_allowed_checksheets,
+    sp.allowed_checksheets AS sms_allowed_checksheets,
+    hsp.allowed_checksheets AS hsm_allowed_checksheets,
+    pp.allowed_checksheets AS ptm_allowed_checksheets
   FROM public.users u
   LEFT JOIN public.roles r ON r.id = u.role_id
+  LEFT JOIN hbm_user_permissions hp ON hp.user_id = u.id
+  LEFT JOIN sms_user_permissions sp ON sp.user_id = u.id
+  LEFT JOIN hsm_user_permissions hsp ON hsp.user_id = u.id
+  LEFT JOIN ptm_user_permissions pp ON pp.user_id = u.id
   WHERE u.id = $1`,
   [decoded.id]
 );
