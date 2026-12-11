@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ModuleDashboard from '../shared/ModuleDashboard';
-import { Cog, Zap, Factory } from 'lucide-react';
+import { Cog, Zap, Factory, Flame, Wrench, Droplets, BrickWall, ShoppingCart, Train, Waves, CalendarDays, Power, Layers, Cpu, Construction, Plug } from 'lucide-react';
+import SmsSheetCard from './SmsSheetCard';
 import { smsAPI } from '../../services/api';
 import {
   SCHEDULE_STATUS_STYLE,
@@ -260,8 +261,34 @@ const MECHANICAL_KEYS = ['eot-crane', 'crucible', 'poker', 'pump-house', 'patchi
 const ELECTRICAL_KEYS = ['furnace-stand-by', 'bundle-press', 'furnace-motor-panel', 'furnace-poker', 'furnace-transformer', 'furnace-pollution', 'dg', 'lt-transformer', 'pump-house-motor', 'ccm-motor', 'eot-crane-electrical'];
 const CCM_KEYS = ['ccm-combo', 'ccm-slab'];
 
+const ALL_SHEET_CARDS = [
+  { key: 'eot-crane', label: 'EOT Crane Maintenance', sub: 'Mechanical · LT · CT · Main Hoist', icon: Cog, color: 'indigo', fill: '/sms/eot-crane-maintenance/new', history: '/sms/eot-crane-maintenance/history' },
+  { key: 'crucible', label: 'Crucible Maintenance', sub: 'Furnace · Coating · Coil In / Coil Out', icon: Flame, color: 'orange', fill: '/sms/crucible-maintenance/new', history: '/sms/crucible-maintenance/history' },
+  { key: 'poker', label: 'Hyd Poker Maintenance', sub: 'Furnace · Hydraulic Poker', icon: Wrench, color: 'cyan', fill: '/sms/poker-maintenance/new', history: '/sms/poker-maintenance/history' },
+  { key: 'pump-house', label: 'Pump House — Mechanical', sub: 'Furnace and CCM · Area · Pump', icon: Droplets, color: 'blue', fill: '/sms/pump-house/new', history: '/sms/pump-house/history' },
+  { key: 'patching', label: 'Patching', sub: 'Furnace · Lining · Air Pressure', icon: BrickWall, color: 'rose', fill: '/sms/patching/new', history: '/sms/patching/history' },
+  { key: 'scrap-trolly', label: 'Scrap Transfer Trolly', sub: 'Furnace · Gear Box · Hydraulic Power Pack', icon: ShoppingCart, color: 'teal', fill: '/sms/scrap-trolly/new', history: '/sms/scrap-trolly/history' },
+  { key: 'ladle-car', label: 'Ladle Car — Mechanical', sub: 'Furnace · Gear Box 1 & 2 · Wheel', icon: Train, color: 'amber', fill: '/sms/ladle-car/new', history: '/sms/ladle-car/history' },
+  { key: 'pollution', label: 'Pollution — Daily Check Sheet', sub: 'Pollution Mechanical · Hoods · ID Fans · Dampers', icon: Factory, color: 'emerald', fill: '/sms/pollution/new', history: '/sms/pollution/history' },
+  { key: 'dm-unit', label: 'DM Unit Check List', sub: 'Furnace · DM Water · Heat Exchanger', icon: Waves, color: 'purple', fill: '/sms/dm-unit/new', history: '/sms/dm-unit/history' },
+  { key: 'furnace-stand-by', label: 'Furnace Stand By', sub: 'Sensors · hydraulic limit · RTD', icon: Power, color: 'indigo', fill: '/sms/furnace-stand-by/new', history: '/sms/furnace-stand-by/history' },
+  { key: 'bundle-press', label: 'Bundle Press', sub: 'Motors · starters · solenoid coils · proximity', icon: Layers, color: 'teal', fill: '/sms/bundle-press/new', history: '/sms/bundle-press/history' },
+  { key: 'furnace-motor-panel', label: 'Furnace Motor Panel', sub: 'Motor current · drive · starter · panel', icon: Cpu, color: 'orange', fill: '/sms/furnace-motor-panel/new', history: '/sms/furnace-motor-panel/history' },
+  { key: 'furnace-poker', label: 'Furnace Poker (Electrical)', sub: 'Panel · proximity · remote · motor currents', icon: Wrench, color: 'cyan', fill: '/sms/furnace-poker/new', history: '/sms/furnace-poker/history' },
+  { key: 'furnace-transformer', label: 'Furnace Transformer', sub: 'Oil level · OTI/WTI · silica gel · oil pump', icon: Zap, color: 'purple', fill: '/sms/furnace-transformer/new', history: '/sms/furnace-transformer/history' },
+  { key: 'furnace-pollution', label: 'Furnace Pollution (Electrical)', sub: 'Pollution · DG · LT Transformer', icon: Factory, color: 'indigo', fill: '/sms/furnace-pollution/new', history: '/sms/furnace-pollution/history' },
+  { key: 'dg', label: 'DG', sub: 'Generator daily check', icon: Zap, color: 'amber', fill: '/sms/dg/new', history: '/sms/dg/history' },
+  { key: 'lt-transformer', label: 'LT Transformer', sub: 'Oil level · silica gel · voltage', icon: Zap, color: 'blue', fill: '/sms/lt-transformer/new', history: '/sms/lt-transformer/history' },
+  { key: 'pump-house-motor', label: 'Pump House Motor Panel', sub: 'Motor current · panel check', icon: Plug, color: 'blue', fill: '/sms/pump-house-motor/new', history: '/sms/pump-house-motor/history' },
+  { key: 'ccm-motor', label: 'CCM Motor', sub: 'CCM Motor electrical check', icon: Cog, color: 'teal', fill: '/sms/ccm-motor/new', history: '/sms/ccm-motor/history' },
+  { key: 'eot-crane-electrical', label: 'EOT Crane (Electrical)', sub: 'Electrical · cabin · hoist · LT · CT', icon: Construction, color: 'purple', fill: '/sms/eot-crane-electrical/new', history: '/sms/eot-crane-electrical/history' },
+];
+
 export default function SmsDashboard({ allowedSheets }) {
   const canAny = (keys) => !allowedSheets || keys.some((k) => allowedSheets.includes(k));
+  const isRestricted = Array.isArray(allowedSheets);
+  const mySheets = isRestricted ? ALL_SHEET_CARDS.filter((s) => allowedSheets.includes(s.key)) : [];
+
   const actions = [
     canAny(MECHANICAL_KEYS) && {
       to: '/sms/mechanical',
@@ -285,5 +312,19 @@ export default function SmsDashboard({ allowedSheets }) {
       icon: Factory,
     },
   ].filter(Boolean);
-  return <ModuleDashboard module="sms" extraActions={actions} />;
+
+  return (
+    <ModuleDashboard module="sms" extraActions={actions}>
+      {isRestricted && mySheets.length > 0 && (
+        <div className="mt-8">
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Your Checksheets</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {mySheets.map((s) => (
+              <SmsSheetCard key={s.key} label={s.label} sub={s.sub} icon={s.icon} color={s.color} sheet={s.key} fill={s.fill} history={s.history} />
+            ))}
+          </div>
+        </div>
+      )}
+    </ModuleDashboard>
+  );
 }
