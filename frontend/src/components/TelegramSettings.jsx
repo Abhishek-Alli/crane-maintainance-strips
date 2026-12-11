@@ -59,13 +59,14 @@ function SheetChip({ label, checked, disabled, onChange, tone = 'blue' }) {
   );
 }
 
-function RecipientEditor({ recipient, hbmSheets, smsSheets, extraSheets, onSaved, onClose }) {
+function RecipientEditor({ recipient, hbmSheets, smsSheets, extraSheets, users, onSaved, onClose }) {
   const [isAdmin, setIsAdmin] = useState(Boolean(recipient.is_admin));
   const [alertsOnly, setAlertsOnly] = useState(Boolean(recipient.alerts_only));
-  // null in DB = all HBM types; pre-select all in that case
   const [hbm, setHbm] = useState(new Set(recipient.checksheet_types ?? hbmSheets.map((t) => t.key)));
   const [sms, setSms] = useState(new Set(recipient.sms_sheets || []));
+  const [linkedUserId, setLinkedUserId] = useState(recipient.user_id ? String(recipient.user_id) : '');
   const [saving, setSaving] = useState(false);
+  const isLinked = Boolean(linkedUserId);
 
   const flip = (setter) => (key) => setter((prev) => {
     const next = new Set(prev);
@@ -77,22 +78,21 @@ function RecipientEditor({ recipient, hbmSheets, smsSheets, extraSheets, onSaved
   const countIn = (list) => list.filter((t) => sms.has(t.key)).length;
 
   const handleSave = async () => {
-    if (!isAdmin && hbm.size === 0 && sms.size === 0) {
-      toast.warn('Select at least one sheet, or make this recipient an Admin');
+    if (!isAdmin && !isLinked && hbm.size === 0 && sms.size === 0) {
+      toast.warn('Select at least one sheet, link to a user, or make this recipient an Admin');
       return;
     }
     setSaving(true);
     try {
-      // HBM: all selected -> null (receives all). None selected -> a key that matches no sheet,
-      // because null/empty means "all" on the server.
-      const hbmTypes = hbmAll ? null : hbm.size === 0 ? ['__none__'] : [...hbm];
+      const hbmTypes = isLinked ? ['__none__'] : hbmAll ? null : hbm.size === 0 ? ['__none__'] : [...hbm];
       await telegramAPI.updateRecipientChecksheets(recipient.id, hbmTypes);
       await telegramAPI.updateRecipientSettings(recipient.id, {
         is_admin: isAdmin,
         alerts_only: alertsOnly,
-        sms_sheets: [...sms],
+        sms_sheets: isLinked ? [] : [...sms],
+        user_id: linkedUserId ? parseInt(linkedUserId, 10) : null,
       });
-      toast.success('Notification settings saved');
+      toast.success(isLinked ? 'Linked to user — notifications will follow their permissions' : 'Notification settings saved');
       onSaved();
     } catch {
       toast.error('Failed to save settings');
@@ -111,7 +111,26 @@ function RecipientEditor({ recipient, hbmSheets, smsSheets, extraSheets, onSaved
         </span>
       </label>
 
-      <div className={`space-y-2 ${isAdmin ? 'opacity-40 pointer-events-none' : ''}`}>
+      {/* Link to User */}
+      <div className={`rounded-lg border p-2.5 space-y-1.5 ${isLinked ? 'border-purple-300 bg-purple-50' : 'border-gray-200 bg-gray-50'}`}>
+        <p className="text-xs font-bold text-gray-700">🔗 Link to User (Recommended)</p>
+        <p className="text-[11px] text-gray-500">Select the system user this recipient belongs to. Notifications will automatically follow their User Management permissions — no manual sheet selection needed.</p>
+        <select
+          value={linkedUserId}
+          onChange={(e) => setLinkedUserId(e.target.value)}
+          className="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+        >
+          <option value="">— No link (manual sheet selection below) —</option>
+          {users.map((u) => (
+            <option key={u.id} value={String(u.id)}>{u.username} ({u.role_name || u.user_type || 'user'})</option>
+          ))}
+        </select>
+        {isLinked && (
+          <p className="text-[11px] text-purple-700 font-semibold">✓ Manual sheet selection below is ignored while linked</p>
+        )}
+      </div>
+
+      <div className={`space-y-2 ${isAdmin || isLinked ? 'opacity-40 pointer-events-none' : ''}`}>
         <label className="flex items-start gap-2 text-xs cursor-pointer select-none">
           <input type="checkbox" checked={alertsOnly} onChange={(e) => setAlertsOnly(e.target.checked)} className="mt-0.5 w-3.5 h-3.5 accent-amber-600" />
           <span>
@@ -680,6 +699,7 @@ function TelegramSettings() {
                     hbmSheets={hbmSheets}
                     smsSheets={smsSheets}
                     extraSheets={extraSheets}
+                    users={users}
                     onSaved={() => { fetchRecipients(); setEditingId(null); }}
                     onClose={() => setEditingId(null)}
                   />
