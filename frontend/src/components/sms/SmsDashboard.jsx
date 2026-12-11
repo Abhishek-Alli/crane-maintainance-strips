@@ -257,14 +257,14 @@ export function RecentEotCrane() {
   );
 }
 
-const MECHANICAL_KEYS = ['eot-crane', 'crucible', 'poker', 'pump-house', 'patching', 'scrap-trolly', 'ladle-car', 'pollution', 'dm-unit'];
-const ELECTRICAL_KEYS = ['furnace-stand-by', 'bundle-press', 'furnace-motor-panel', 'furnace-poker', 'furnace-transformer', 'furnace-pollution', 'dg', 'lt-transformer', 'pump-house-motor', 'ccm-motor', 'eot-crane-electrical'];
-const CCM_KEYS = ['ccm-combo', 'ccm-slab'];
+const MECHANICAL_KEYS = ['eot-crane-maintenance', 'crucible-maintenance', 'poker-maintenance', 'pump-house', 'patching', 'scrap-trolly', 'ladle-car', 'pollution', 'dm-unit'];
+const ELECTRICAL_KEYS = ['furnace-stand-by', 'bundle-press', 'furnace-motor-panel', 'furnace-poker', 'furnace-transformer', 'furnace-pollution', 'dg', 'lt-transformer', 'pump-house-motor', 'ccm-motor', 'eot-crane-electrical', 'compressor-pm'];
+const CCM_KEYS = ['ccm-combo', 'ccm-slab', 'ccm-pump-house'];
 
 const ALL_SHEET_CARDS = [
-  { key: 'eot-crane', label: 'EOT Crane Maintenance', sub: 'Mechanical · LT · CT · Main Hoist', icon: Cog, color: 'indigo', fill: '/sms/eot-crane-maintenance/new', history: '/sms/eot-crane-maintenance/history' },
-  { key: 'crucible', label: 'Crucible Maintenance', sub: 'Furnace · Coating · Coil In / Coil Out', icon: Flame, color: 'orange', fill: '/sms/crucible-maintenance/new', history: '/sms/crucible-maintenance/history' },
-  { key: 'poker', label: 'Hyd Poker Maintenance', sub: 'Furnace · Hydraulic Poker', icon: Wrench, color: 'cyan', fill: '/sms/poker-maintenance/new', history: '/sms/poker-maintenance/history' },
+  { key: 'eot-crane-maintenance', label: 'EOT Crane Maintenance', sub: 'Mechanical · LT · CT · Main Hoist', icon: Cog, color: 'indigo', fill: '/sms/eot-crane-maintenance/new', history: '/sms/eot-crane-maintenance/history' },
+  { key: 'crucible-maintenance', label: 'Crucible Maintenance', sub: 'Furnace · Coating · Coil In / Coil Out', icon: Flame, color: 'orange', fill: '/sms/crucible-maintenance/new', history: '/sms/crucible-maintenance/history' },
+  { key: 'poker-maintenance', label: 'Hyd Poker Maintenance', sub: 'Furnace · Hydraulic Poker', icon: Wrench, color: 'cyan', fill: '/sms/poker-maintenance/new', history: '/sms/poker-maintenance/history' },
   { key: 'pump-house', label: 'Pump House — Mechanical', sub: 'Furnace and CCM · Area · Pump', icon: Droplets, color: 'blue', fill: '/sms/pump-house/new', history: '/sms/pump-house/history' },
   { key: 'patching', label: 'Patching', sub: 'Furnace · Lining · Air Pressure', icon: BrickWall, color: 'rose', fill: '/sms/patching/new', history: '/sms/patching/history' },
   { key: 'scrap-trolly', label: 'Scrap Transfer Trolly', sub: 'Furnace · Gear Box · Hydraulic Power Pack', icon: ShoppingCart, color: 'teal', fill: '/sms/scrap-trolly/new', history: '/sms/scrap-trolly/history' },
@@ -282,6 +282,8 @@ const ALL_SHEET_CARDS = [
   { key: 'pump-house-motor', label: 'Pump House Motor Panel', sub: 'Motor current · panel check', icon: Plug, color: 'blue', fill: '/sms/pump-house-motor/new', history: '/sms/pump-house-motor/history' },
   { key: 'ccm-motor', label: 'CCM Motor', sub: 'CCM Motor electrical check', icon: Cog, color: 'teal', fill: '/sms/ccm-motor/new', history: '/sms/ccm-motor/history' },
   { key: 'eot-crane-electrical', label: 'EOT Crane (Electrical)', sub: 'Electrical · cabin · hoist · LT · CT', icon: Construction, color: 'purple', fill: '/sms/eot-crane-electrical/new', history: '/sms/eot-crane-electrical/history' },
+  { key: 'compressor-pm', label: 'Compressor PM', sub: 'Scheduled compressor maintenance', icon: Cog, color: 'gray', fill: '/sms/compressor-pm/new', history: '/sms/compressor-pm/history' },
+  { key: 'ccm-pump-house', label: 'CCM Pump House', sub: 'CCM pump house check', icon: Droplets, color: 'teal', fill: '/sms/ccm-pump-house/new', history: '/sms/ccm-pump-house/history' },
 ];
 
 export default function SmsDashboard({ allowedSheets }) {
