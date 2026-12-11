@@ -1389,7 +1389,7 @@ function App() {
           {/* ========== SMS ROUTES ========== */}
           <Route
             path="/sms/dashboard"
-            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={isAdminUser ? null : smsAllowedSheets} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
+            element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={isAdminUser ? null : smsAllowedSheets} isAdmin={isAdminUser} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
           />
           <Route path="/sms/breakdown-analysis/new"    element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
           <Route path="/sms/breakdown-analysis/history" element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisHistory /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />

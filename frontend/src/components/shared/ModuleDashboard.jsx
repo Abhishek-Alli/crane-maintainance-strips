@@ -18,7 +18,7 @@ const formatDowntime = (mins) => {
   return `${h}h ${rem}m`;
 };
 
-export default function ModuleDashboard({ module: moduleKey = 'sms', extraActions = [], children }) {
+export default function ModuleDashboard({ module: moduleKey = 'sms', extraActions = [], isAdmin = false, children }) {
   const mod = getBreakdownModule(moduleKey);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,19 +35,21 @@ export default function ModuleDashboard({ module: moduleKey = 'sms', extraAction
   });
 
   const actions = [
-    {
-      to: `${mod.base}/breakdown-analysis/new`,
-      label: 'Breakdown Analysis Report',
-      sub: 'RCA · 5-Why · CA / PA',
-      primary: true,
-      icon: TriangleAlert,
-    },
-    {
-      to: `${mod.base}/breakdown-analysis/history`,
-      label: 'Breakdown Analysis History',
-      sub: 'Past analysis reports',
-      icon: History,
-    },
+    ...(isAdmin ? [
+      {
+        to: `${mod.base}/breakdown-analysis/new`,
+        label: 'Breakdown Analysis Report',
+        sub: 'RCA · 5-Why · CA / PA',
+        primary: true,
+        icon: TriangleAlert,
+      },
+      {
+        to: `${mod.base}/breakdown-analysis/history`,
+        label: 'Breakdown Analysis History',
+        sub: 'Past analysis reports',
+        icon: History,
+      },
+    ] : []),
     ...extraActions,
   ];
 
@@ -59,6 +61,7 @@ export default function ModuleDashboard({ module: moduleKey = 'sms', extraAction
           <p className="text-gray-500 mt-1 text-sm">{today}</p>
         </div>
 
+        {actions.length > 0 && (
         <div className="mb-8">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Reports</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -80,8 +83,9 @@ export default function ModuleDashboard({ module: moduleKey = 'sms', extraAction
             ))}
           </div>
         </div>
+        )}
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+        {isAdmin && <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="font-bold text-gray-900">Recent Breakdown Analysis</h2>
             <Link to={`${mod.base}/breakdown-analysis/history`} className={`text-xs font-semibold ${mod.text} hover:opacity-80`}>
@@ -118,7 +122,7 @@ export default function ModuleDashboard({ module: moduleKey = 'sms', extraAction
               ))}
             </div>
           )}
-        </div>
+        </div>}
 
         {children}
       </div>

@@ -286,7 +286,7 @@ const ALL_SHEET_CARDS = [
   { key: 'ccm-pump-house', label: 'CCM Pump House', sub: 'CCM pump house check', icon: Droplets, color: 'teal', fill: '/sms/ccm-pump-house/new', history: '/sms/ccm-pump-house/history' },
 ];
 
-export default function SmsDashboard({ allowedSheets }) {
+export default function SmsDashboard({ allowedSheets, isAdmin = false }) {
   const canAny = (keys) => !allowedSheets || keys.some((k) => allowedSheets.includes(k));
   const isRestricted = Array.isArray(allowedSheets);
   const mySheets = isRestricted ? ALL_SHEET_CARDS.filter((s) => allowedSheets.includes(s.key)) : [];
@@ -316,7 +316,7 @@ export default function SmsDashboard({ allowedSheets }) {
   ].filter(Boolean);
 
   return (
-    <ModuleDashboard module="sms" extraActions={actions}>
+    <ModuleDashboard module="sms" extraActions={actions} isAdmin={isAdmin}>
       {isRestricted && mySheets.length > 0 && (
         <div className="mt-8">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Your Checksheets</h2>
