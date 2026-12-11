@@ -116,11 +116,25 @@ async function getChatIdsForType(typeKey) {
   if (DEFAULT_CHAT_ID) s.add(DEFAULT_CHAT_ID);
   try {
     const { rows } = await query(
-      `SELECT chat_id FROM telegram_recipients
-       WHERE is_active = true AND (is_admin = true OR checksheet_types IS NULL OR $1 = ANY(checksheet_types))`,
-      [typeKey]
+      `SELECT tr.chat_id, tr.is_admin, tr.checksheet_types, tr.user_id,
+              hp.allowed_checksheets AS hbm_perms
+       FROM telegram_recipients tr
+       LEFT JOIN hbm_user_permissions hp ON hp.user_id = tr.user_id
+       WHERE tr.is_active = true`
     );
-    rows.forEach((r) => s.add(r.chat_id));
+    rows.forEach((r) => {
+      if (r.is_admin) return s.add(r.chat_id);
+      // If linked to a user, use their live HBM permissions
+      if (r.user_id) {
+        const allowed = Array.isArray(r.hbm_perms) ? r.hbm_perms.includes(typeKey) : r.hbm_perms === null;
+        if (allowed) s.add(r.chat_id);
+        return;
+      }
+      // No user linked — fall back to manually configured checksheet_types
+      if (r.checksheet_types === null || (Array.isArray(r.checksheet_types) && r.checksheet_types.includes(typeKey))) {
+        s.add(r.chat_id);
+      }
+    });
   } catch (err) {
     console.error('getChatIdsForType error, falling back:', err.message);
     try {

@@ -295,29 +295,24 @@ function TelegramSettings() {
     if (!chatId.trim() || !label.trim()) { toast.warn('Both fields are required'); return; }
     setAdding(true);
     try {
-      const res = await telegramAPI.addRecipient({ chat_id: chatId.trim(), label: label.trim() });
+      // Pass user_id so backend links this recipient to the user permanently
+      const res = await telegramAPI.addRecipient({
+        chat_id: chatId.trim(),
+        label: label.trim(),
+        user_id: selectedUserId || null,
+      });
       const newId = res.recipient?.id;
 
-      // If user permissions were imported, apply them automatically
-      if (newId && importedPerms) {
+      // Also set HBM checksheet_types based on user type (for display / fallback)
+      if (newId && selectedUserId && importedPerms) {
         try {
-          // HBM: only HBM_CHECKSHEETS users should receive HBM sheets; others get __none__ to block HBM
           const selectedUser = users.find((u) => String(u.id) === String(selectedUserId));
           const isHbmUser = selectedUser?.user_type === 'HBM_CHECKSHEETS';
           const hbmToApply = isHbmUser ? (importedPerms.hbm ?? null) : ['__none__'];
           await telegramAPI.updateRecipientChecksheets(newId, hbmToApply);
-          // SMS/HSM/PTM/Crane: combine into sms_sheets array
-          const smsSheetKeys = Array.isArray(importedPerms.sms) ? importedPerms.sms : [];
-          const hsmSheetKeys = Array.isArray(importedPerms.hsm) ? importedPerms.hsm.map(k => `hsm:${k}`) : [];
-          const ptmSheetKeys = Array.isArray(importedPerms.ptm) ? importedPerms.ptm.map(k => `ptm:${k}`) : [];
-          const craneKeys    = Array.isArray(importedPerms.crane) ? importedPerms.crane.map(k => `crane:${k}`) : [];
-          const allSmsSheets = [...smsSheetKeys, ...hsmSheetKeys, ...ptmSheetKeys, ...craneKeys];
-          if (allSmsSheets.length > 0) {
-            await telegramAPI.updateRecipientSettings(newId, { sms_sheets: allSmsSheets });
-          }
-          toast.success('Recipient added with user permissions applied');
+          toast.success('Recipient linked to user — notifications will follow their permissions automatically');
         } catch {
-          toast.success('Recipient added — but permissions could not be applied automatically');
+          toast.success('Recipient added and linked to user');
         }
       } else {
         toast.success('Recipient added — subscribed to all checksheets by default');
@@ -581,8 +576,7 @@ function TelegramSettings() {
         </div>
         <p className="mt-3 text-xs text-gray-500">
           To get your Chat ID, message <strong>@userinfobot</strong> on Telegram.
-          New recipients receive <strong>all checksheet types</strong> by default — use
-          the <strong>Sheets</strong> button to customise.
+          If you select a user above, notifications will <strong>automatically follow their User Management permissions</strong> — no manual sheet selection needed.
         </p>
       </form>
 
@@ -613,13 +607,25 @@ function TelegramSettings() {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm text-gray-800 truncate">{r.label}</p>
                     <p className="text-xs text-gray-500 font-mono">{r.chat_id}</p>
-                    <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-semibold ${
-                      r.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'
-                    }`}>
-                      {r.is_active ? 'Active' : 'Disabled'}
-                    </span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                        r.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'
+                      }`}>
+                        {r.is_active ? 'Active' : 'Disabled'}
+                      </span>
+                      {r.linked_username && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-semibold">
+                          🔗 {r.linked_username}
+                        </span>
+                      )}
+                    </div>
                     {/* Which checksheets this recipient gets */}
-                    <SubscriptionPills checksheetTypes={r.checksheet_types} hbmSheets={hbmSheets} />
+                    {!r.linked_username && (
+                      <SubscriptionPills checksheetTypes={r.checksheet_types} hbmSheets={hbmSheets} />
+                    )}
+                    {r.linked_username && (
+                      <p className="text-xs text-purple-600 mt-1 italic">Notifications follow user permissions automatically</p>
+                    )}
                     {/* SMS options summary */}
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {r.is_admin && (
@@ -628,7 +634,7 @@ function TelegramSettings() {
                       {!r.is_admin && r.alerts_only && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Alerts only</span>
                       )}
-                      {!r.is_admin && (r.sms_sheets || []).length > 0 && (
+                      {!r.is_admin && !r.linked_username && (r.sms_sheets || []).length > 0 && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">
                           {r.sms_sheets.length} sheet{r.sms_sheets.length > 1 ? 's' : ''} (SMS / HSM / PTM / Crane)
                         </span>

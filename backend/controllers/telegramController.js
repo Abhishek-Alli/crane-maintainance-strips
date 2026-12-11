@@ -12,7 +12,12 @@ class TelegramController {
   static async getRecipients(req, res) {
     try {
       const { rows } = await query(
-        'SELECT id, chat_id, label, is_active, checksheet_types, is_admin, alerts_only, sms_sheets, created_at FROM telegram_recipients ORDER BY created_at DESC'
+        `SELECT tr.id, tr.chat_id, tr.label, tr.is_active, tr.checksheet_types,
+                tr.is_admin, tr.alerts_only, tr.sms_sheets, tr.user_id, tr.created_at,
+                u.username AS linked_username
+         FROM telegram_recipients tr
+         LEFT JOIN users u ON u.id = tr.user_id
+         ORDER BY tr.created_at DESC`
       );
       res.json({ success: true, recipients: rows });
     } catch (error) {
@@ -24,15 +29,15 @@ class TelegramController {
   // POST /api/telegram/recipients
   static async addRecipient(req, res) {
     try {
-      const { chat_id, label } = req.body;
+      const { chat_id, label, user_id } = req.body;
 
       if (!chat_id || !label) {
         return res.status(400).json({ success: false, message: 'chat_id and label are required' });
       }
 
       const { rows } = await query(
-        'INSERT INTO telegram_recipients (chat_id, label) VALUES ($1, $2) RETURNING *',
-        [chat_id.trim(), label.trim()]
+        'INSERT INTO telegram_recipients (chat_id, label, user_id) VALUES ($1, $2, $3) RETURNING *',
+        [chat_id.trim(), label.trim(), user_id ? parseInt(user_id, 10) : null]
       );
 
       res.status(201).json({ success: true, recipient: rows[0] });
@@ -177,21 +182,32 @@ class TelegramController {
   }
 
   // PUT /api/telegram/recipients/:id/settings
-  // Body: { is_admin, alerts_only, sms_sheets: ['billet-strand-1', ...] }
+  // Body: { is_admin, alerts_only, sms_sheets, user_id }
   static async updateSettings(req, res) {
     try {
       const { id } = req.params;
-      const { is_admin, alerts_only, sms_sheets } = req.body;
+      const { is_admin, alerts_only, sms_sheets, user_id } = req.body;
       const sheets = Array.isArray(sms_sheets) && sms_sheets.length > 0
         ? sms_sheets.map(String)
         : null;
+      const uid = user_id !== undefined ? (user_id ? parseInt(user_id, 10) : null) : undefined;
 
-      const { rows } = await query(
-        `UPDATE telegram_recipients
-         SET is_admin = $1, alerts_only = $2, sms_sheets = $3
-         WHERE id = $4 RETURNING *`,
-        [Boolean(is_admin), Boolean(alerts_only), sheets, parseInt(id, 10)]
-      );
+      let rows;
+      if (uid !== undefined) {
+        ({ rows } = await query(
+          `UPDATE telegram_recipients
+           SET is_admin = $1, alerts_only = $2, sms_sheets = $3, user_id = $4
+           WHERE id = $5 RETURNING *`,
+          [Boolean(is_admin), Boolean(alerts_only), sheets, uid, parseInt(id, 10)]
+        ));
+      } else {
+        ({ rows } = await query(
+          `UPDATE telegram_recipients
+           SET is_admin = $1, alerts_only = $2, sms_sheets = $3
+           WHERE id = $4 RETURNING *`,
+          [Boolean(is_admin), Boolean(alerts_only), sheets, parseInt(id, 10)]
+        ));
+      }
       if (rows.length === 0) {
         return res.status(404).json({ success: false, message: 'Recipient not found' });
       }

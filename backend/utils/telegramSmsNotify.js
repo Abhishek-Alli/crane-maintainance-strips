@@ -28,11 +28,44 @@ async function getSmsRecipientIds(sheetKey, hasAlert) {
   if (DEFAULT_CHAT_ID) ids.add(String(DEFAULT_CHAT_ID));
   try {
     const { rows } = await query(
-      `SELECT chat_id, is_admin, alerts_only, sms_sheets
-       FROM telegram_recipients WHERE is_active = true`
+      `SELECT tr.chat_id, tr.is_admin, tr.alerts_only, tr.sms_sheets, tr.user_id,
+              sp.allowed_checksheets AS sms_perms,
+              hp.allowed_checksheets AS hsm_perms,
+              pp.allowed_checksheets AS ptm_perms,
+              cp.allowed_sections   AS crane_perms
+       FROM telegram_recipients tr
+       LEFT JOIN sms_user_permissions   sp ON sp.user_id = tr.user_id
+       LEFT JOIN hsm_user_permissions   hp ON hp.user_id = tr.user_id
+       LEFT JOIN ptm_user_permissions   pp ON pp.user_id = tr.user_id
+       LEFT JOIN crane_user_permissions cp ON cp.user_id = tr.user_id
+       WHERE tr.is_active = true`
     );
     rows.forEach((r) => {
       if (r.is_admin) return ids.add(String(r.chat_id));
+
+      // If linked to a user, derive allowed sheets from their live permissions
+      if (r.user_id) {
+        // Determine dept prefix from sheetKey
+        let allowed = false;
+        if (sheetKey.startsWith('hsm:')) {
+          const bare = sheetKey.slice(4);
+          allowed = Array.isArray(r.hsm_perms) ? r.hsm_perms.includes(bare) : r.hsm_perms === null;
+        } else if (sheetKey.startsWith('ptm:')) {
+          const bare = sheetKey.slice(4);
+          allowed = Array.isArray(r.ptm_perms) ? r.ptm_perms.includes(bare) : r.ptm_perms === null;
+        } else if (sheetKey.startsWith('crane:')) {
+          const bare = sheetKey.slice(6);
+          allowed = Array.isArray(r.crane_perms) ? r.crane_perms.includes(bare) : r.crane_perms === null;
+        } else {
+          // SMS sheet (no prefix)
+          allowed = Array.isArray(r.sms_perms) ? r.sms_perms.includes(sheetKey) : r.sms_perms === null;
+        }
+        if (!allowed) return;
+        if (r.alerts_only && !hasAlert) return;
+        return ids.add(String(r.chat_id));
+      }
+
+      // No user linked — fall back to manually configured sms_sheets
       const subscribed = Array.isArray(r.sms_sheets) && r.sms_sheets.includes(sheetKey);
       if (!subscribed) return;
       if (r.alerts_only && !hasAlert) return;
