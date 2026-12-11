@@ -126,6 +126,7 @@ const AdminSidebar = ({ pathname, mobileOpen, onCloseMobile }) => {
     { to: '/hbm/dashboard', label: 'HBM Checksheets', color: 'text-emerald-400', icon: CHECKSHEET_ICON, routePrefix: '/hbm' },
     { to: '/hsm/dashboard', label: 'HSM Checksheets', color: 'text-indigo-400', icon: CHECKSHEET_ICON, routePrefix: '/hsm' },
     { to: '/ptm/dashboard', label: 'PTM Checksheets', color: 'text-blue-400', icon: CHECKSHEET_ICON, routePrefix: '/ptm' },
+    { to: '/sms/dashboard', label: 'SMS Checksheets', color: 'text-amber-400', icon: CHECKSHEET_ICON, routePrefix: '/sms' },
   ]);
 
   useEffect(() => {
