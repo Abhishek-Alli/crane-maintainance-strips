@@ -256,30 +256,34 @@ export function RecentEotCrane() {
   );
 }
 
-const DASHBOARD_ACTIONS = [
-  {
-    to: '/sms/mechanical',
-    label: 'MECHANICAL',
-    sub: 'EOT Crane · Crucible · Poker · Pump House · Scrap Trolly · Ladle Car · Pollution · DM Unit',
-    primary: true,
-    icon: Cog,
-  },
-  {
-    to: '/sms/electrical',
-    label: 'ELECTRICAL',
-    sub: 'Furnace Side · Main PCC Room · Pump House · Billet and Slab Caster',
-    primary: true,
-    icon: Zap,
-  },
-  {
-    to: '/sms/ccm',
-    label: 'CCM',
-    sub: 'CCM Combo · CCM Slab',
-    primary: true,
-    icon: Factory,
-  },
-];
+const MECHANICAL_KEYS = ['eot-crane', 'crucible', 'poker', 'pump-house', 'patching', 'scrap-trolly', 'ladle-car', 'pollution', 'dm-unit'];
+const ELECTRICAL_KEYS = ['furnace-stand-by', 'bundle-press', 'furnace-motor-panel', 'furnace-poker', 'furnace-transformer', 'furnace-pollution', 'dg', 'lt-transformer', 'pump-house-motor', 'ccm-motor', 'eot-crane-electrical'];
+const CCM_KEYS = ['ccm-combo', 'ccm-slab'];
 
-export default function SmsDashboard() {
-  return <ModuleDashboard module="sms" extraActions={DASHBOARD_ACTIONS} />;
+export default function SmsDashboard({ allowedSheets }) {
+  const canAny = (keys) => !allowedSheets || keys.some((k) => allowedSheets.includes(k));
+  const actions = [
+    canAny(MECHANICAL_KEYS) && {
+      to: '/sms/mechanical',
+      label: 'MECHANICAL',
+      sub: 'EOT Crane · Crucible · Poker · Pump House · Scrap Trolly · Ladle Car · Pollution · DM Unit',
+      primary: true,
+      icon: Cog,
+    },
+    canAny(ELECTRICAL_KEYS) && {
+      to: '/sms/electrical',
+      label: 'ELECTRICAL',
+      sub: 'Furnace Side · Main PCC Room · Pump House · Billet and Slab Caster',
+      primary: true,
+      icon: Zap,
+    },
+    canAny(CCM_KEYS) && {
+      to: '/sms/ccm',
+      label: 'CCM',
+      sub: 'CCM Combo · CCM Slab',
+      primary: true,
+      icon: Factory,
+    },
+  ].filter(Boolean);
+  return <ModuleDashboard module="sms" extraActions={actions} />;
 }
