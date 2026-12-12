@@ -90,19 +90,15 @@ const BeforeRollingView = () => {
       <div className="max-w-5xl mx-auto">
 
         {/* Page Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-3">
-            <button onClick={() => navigate('/hbm/before-rolling/history')}
-              className="p-2 hover:bg-gray-200 rounded-lg transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
+        <div className="mb-6">
+          <button onClick={() => navigate('/hbm/before-rolling/history')} className="text-sm text-gray-500 hover:text-gray-700 mb-1">
+            ← Back to History
+          </button>
+          <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-gray-900">Before Rolling Log #{log.id}</h1>
               <p className="text-sm text-gray-500">HBM Before Rolling Checksheet</p>
             </div>
-          </div>
           <div className="flex items-center gap-2">
             {canEdit && (
               <button
@@ -123,6 +119,7 @@ const BeforeRollingView = () => {
               </svg>
               {downloading ? 'Downloading…' : 'Download PDF'}
             </button>
+          </div>
           </div>
         </div>
 

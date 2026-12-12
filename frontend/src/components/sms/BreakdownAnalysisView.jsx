@@ -151,23 +151,20 @@ export default function BreakdownAnalysisView() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-          <div className="flex items-center space-x-3">
-            <button
-              type="button"
-              onClick={() => navigate('/sms/breakdown-analysis/history')}
-              className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
+        <div className="mb-6">
+          <button
+            type="button"
+            onClick={() => navigate('/sms/breakdown-analysis/history')}
+            className="text-sm text-gray-500 hover:text-gray-700 mb-1"
+          >
+            ← Back to History
+          </button>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold text-gray-900">Breakdown Analysis #{log.id}</h1>
               <p className="text-sm text-gray-500">{formatDate(log.report_date)}</p>
               <p className="text-xs text-gray-400 mt-0.5">{editWindowLabel(log.created_at)}</p>
             </div>
-          </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             <button
@@ -216,6 +213,7 @@ export default function BreakdownAnalysisView() {
                 </button>
               </div>
             )}
+          </div>
           </div>
         </div>
 
