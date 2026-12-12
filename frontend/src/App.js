@@ -873,14 +873,14 @@ function App() {
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
                         <span className="font-medium">Dashboard</span>
                       </Link>
-                      <Link to="/sms/breakdown-analysis/new" className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-colors ${location.pathname === '/sms/breakdown-analysis/new' ? navActive + ' text-white' : navHover}`}>
+                      {isAdminUser && <Link to="/sms/breakdown-analysis/new" className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-colors ${location.pathname === '/sms/breakdown-analysis/new' ? navActive + ' text-white' : navHover}`}>
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M5.07 19H19a2 2 0 001.75-2.96l-7-12a2 2 0 00-3.5 0l-7 12A2 2 0 005.07 19z" /></svg>
                         <span className="font-medium">Breakdown Analysis</span>
-                      </Link>
-                      <Link to="/sms/breakdown-analysis/history" className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-colors ${location.pathname === '/sms/breakdown-analysis/history' ? navActive + ' text-white' : navHover}`}>
+                      </Link>}
+                      {isAdminUser && <Link to="/sms/breakdown-analysis/history" className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-colors ${location.pathname === '/sms/breakdown-analysis/history' ? navActive + ' text-white' : navHover}`}>
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                         <span className="font-medium">Breakdown History</span>
-                      </Link>
+                      </Link>}
                       <Link to="/sms/eot-crane-maintenance/new" className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-colors ${location.pathname === '/sms/eot-crane-maintenance/new' ? navActive + ' text-white' : navHover}`}>
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
                         <span className="font-medium">EOT Crane Maintenance</span>
@@ -1391,10 +1391,10 @@ function App() {
             path="/sms/dashboard"
             element={user && (isSMSUser || isAdminUser) ? <SmsDashboard allowedSheets={isAdminUser ? null : smsAllowedSheets} isAdmin={isAdminUser} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
           />
-          <Route path="/sms/breakdown-analysis/new"    element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
-          <Route path="/sms/breakdown-analysis/history" element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisHistory /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
-          <Route path="/sms/breakdown-analysis/:id/edit" element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
-          <Route path="/sms/breakdown-analysis/:id"    element={user ? (isSMSUser || isAdminUser) && canAccessSmsSheet('breakdown-analysis') ? <BreakdownAnalysisView /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
+          <Route path="/sms/breakdown-analysis/new"    element={user ? isAdminUser ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
+          <Route path="/sms/breakdown-analysis/history" element={user ? isAdminUser ? <BreakdownAnalysisHistory /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
+          <Route path="/sms/breakdown-analysis/:id/edit" element={user ? isAdminUser ? <BreakdownAnalysisForm /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
+          <Route path="/sms/breakdown-analysis/:id"    element={user ? isAdminUser ? <BreakdownAnalysisView /> : <Navigate to="/sms/dashboard" replace /> : <Navigate to="/login" replace />} />
           <Route
             path="/sms/eot-crane-maintenance/new"
             element={

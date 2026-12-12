@@ -25,8 +25,8 @@ POST /api/auth/login
 - Department ID validation (STRICT)
 - Returns JWT token + user data
 ```
-
 #### User Management (userController.js)
+
 ```
 POST /api/users/create    - Create new user
 GET  /api/users           - List all users (admin only)
@@ -134,7 +134,8 @@ GET /api/config/cranes?department_id=X       - Cranes for dept
 | Department must match during login | ✅ | authController validates department_id |
 | User sees ONLY their department's cranes | ✅ | Dashboard & APIs filter by department_id |
 | No cross-department data leakage | ✅ | Backend enforces department filters |
-| Admin can create users | ✅ | POST /api/users/create implemented |
+| Admin can create users | ✅ |
+ POST /api/users/create implemented |
 | Menus render based on role | ✅ | App.js shows different menu for Admin/Operator |
 | New Inspection NOT visible before login | ✅ | Protected route redirects to /login |
 | Department not changeable by user | ✅ | Fixed at login, not editable in UI |
