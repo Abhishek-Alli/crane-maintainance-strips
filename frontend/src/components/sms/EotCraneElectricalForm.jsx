@@ -18,6 +18,7 @@ export default function EotCraneElectricalForm() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [openRemarks, setOpenRemarks] = useState({});
+  const [savedId, setSavedId] = useState(null);
 
   useEffect(() => {
     if (!editId) return;
@@ -103,7 +104,9 @@ export default function EotCraneElectricalForm() {
         const res = await smsAPI.createEotCraneElectrical(form);
         toast.success('Checklist saved');
         const id = res?.data?.id;
-        navigate(id ? `/sms/eot-crane-electrical/${id}` : '/sms/eot-crane-electrical/history');
+        setSavedId(id || true);
+        setForm({ ...emptyEotCraneElectricalForm(), recorded_by: loggedInUsername() });
+        setOpenRemarks({});
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save checklist');
@@ -121,6 +124,19 @@ export default function EotCraneElectricalForm() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
+        {savedId && (
+          <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-5 flex items-center justify-between gap-3">
+            <p className="text-sm text-green-800 font-medium">✓ Checklist saved! Fill another crane or go to history.</p>
+            <div className="flex gap-2 shrink-0">
+              {savedId !== true && (
+                <button type="button" onClick={() => navigate(`/sms/eot-crane-electrical/${savedId}`)}
+                  className="text-xs font-semibold text-green-700 hover:underline">View →</button>
+              )}
+              <button type="button" onClick={() => navigate('/sms/eot-crane-electrical/history')}
+                className="text-xs font-semibold text-amber-700 hover:underline">History →</button>
+            </div>
+          </div>
+        )}
         <div className="flex items-start justify-between gap-3 mb-6">
           <div>
             <button type="button" onClick={() => navigate('/sms/electrical')} className="text-sm text-gray-500 hover:text-gray-700 mb-1">
