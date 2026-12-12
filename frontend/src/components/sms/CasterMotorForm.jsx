@@ -29,6 +29,7 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
   const [form, setForm] = useState(() => ({ ...emptyCasterForm(sheet), recorded_by: isEdit ? '' : loggedInUsername() }));
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
+  const [motorIdx, setMotorIdx] = useState(0);
 
   useEffect(() => {
     if (!editId) return;
@@ -65,7 +66,25 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
   const setReading = (key, patch) =>
     setForm((f) => ({ ...f, readings: { ...f.readings, [key]: { ...f.readings[key], ...patch } } }));
 
+  const currentMotor = sheet.motors[motorIdx];
+  const currentRow = form.readings[currentMotor?.key] || { value: '', remark: '' };
+  const isOver = currentMotor ? isOverMax(currentMotor, currentRow.value) : false;
+  const filledCount = sheet.motors.filter((m) => form.readings[m.key]?.value !== '').length;
   const overList = sheet.motors.filter((m) => isOverMax(m, form.readings[m.key]?.value));
+
+  const goToMotor = (idx) => {
+    setMotorIdx(Math.max(0, Math.min(idx, sheet.motors.length - 1)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNext = () => {
+    if (isOver && !currentRow.remark.trim()) {
+      return toast.error('Current is above max — enter a remark before proceeding');
+    }
+    if (motorIdx < sheet.motors.length - 1) {
+      goToMotor(motorIdx + 1);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -98,25 +117,28 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
     );
   }
 
+  const isLastMotor = motorIdx === sheet.motors.length - 1;
+
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
-      <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
-        <div className="flex items-start justify-between gap-3 mb-6">
+      <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
+
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 mb-5">
           <div>
             <button type="button" onClick={() => navigate(casterBack(sheetKey))} className="text-sm text-gray-500 hover:text-gray-700 mb-1">
               ← Back
             </button>
-            <h1 className="text-2xl font-bold text-gray-900">
-              {isEdit ? 'Edit ' : ''}{sheet.label}
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">Motor current check — enter the measured current (A)</p>
+            <h1 className="text-2xl font-bold text-gray-900">{isEdit ? 'Edit ' : ''}{sheet.label}</h1>
+            <p className="text-sm text-gray-500 mt-1">Motor current check</p>
           </div>
-          <Link to={`${base}/history`} className="text-sm font-semibold text-amber-700 hover:opacity-80">
+          <Link to={`${base}/history`} className="text-sm font-semibold text-amber-700 hover:opacity-80 shrink-0">
             History →
           </Link>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Date + Recorded By */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Date *</label>
             <input type="date" value={form.report_date} onChange={(e) => set({ report_date: e.target.value })} className={inputCls} required />
@@ -127,74 +149,126 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
           </div>
         </div>
 
+        {/* Progress */}
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-gray-500 font-medium">Motor {motorIdx + 1} of {sheet.motors.length}</span>
+            <span className="text-xs text-gray-500">{filledCount} filled</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-1.5">
+            <div
+              className="bg-amber-500 h-1.5 rounded-full transition-all"
+              style={{ width: `${((motorIdx + 1) / sheet.motors.length) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Motor Dropdown */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4">
+          <label className="block text-xs font-semibold text-gray-600 mb-1">Select Motor *</label>
+          <select
+            value={motorIdx}
+            onChange={(e) => goToMotor(Number(e.target.value))}
+            className={inputCls}
+          >
+            {sheet.motors.map((m, i) => (
+              <option key={m.key} value={i}>
+                {i + 1}. {m.label}
+                {form.readings[m.key]?.value !== '' ? ' ✓' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Current Motor Card */}
+        {currentMotor && (
+          <div className={`bg-white rounded-xl border shadow-sm p-5 mb-4 ${isOver ? 'border-red-300' : 'border-gray-200'}`}>
+            <div className="mb-4">
+              <h2 className="text-lg font-bold text-gray-900">{currentMotor.label}</h2>
+              <div className="flex gap-4 mt-1">
+                <span className="text-xs text-gray-500">{currentMotor.hp} HP</span>
+                <span className="text-xs text-gray-500">Max: {currentMotor.max} A</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Current (A) *</label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                inputMode="decimal"
+                value={currentRow.value}
+                onChange={(e) => setReading(currentMotor.key, { value: e.target.value })}
+                className={`${inputCls} text-lg ${isOver ? 'border-red-500 text-red-700 font-bold focus:ring-red-400' : ''}`}
+                placeholder="Enter current reading"
+                autoFocus
+              />
+            </div>
+
+            {isOver && (
+              <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-xs font-bold text-red-700 mb-2">
+                  ⚠ ALERT: {currentRow.value} A is above max {currentMotor.max} A
+                </p>
+                <input
+                  type="text"
+                  value={currentRow.remark}
+                  onChange={(e) => setReading(currentMotor.key, { remark: e.target.value })}
+                  className={inputCls}
+                  placeholder="Remark / action taken (required)"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Overall remark — show on last motor */}
+        {isLastMotor && (
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4">
+            <label className="block text-xs font-semibold text-gray-600 mb-1">Overall Remark (if any)</label>
+            <textarea rows={3} value={form.remark} onChange={(e) => set({ remark: e.target.value })} className={inputCls} />
+          </div>
+        )}
+
+        {/* Over-max summary */}
         {overList.length > 0 && (
-          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            <span className="font-bold">⚠ {overList.length} motor{overList.length > 1 ? 's' : ''} above max current:</span>{' '}
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <span className="font-bold">⚠ {overList.length} motor{overList.length > 1 ? 's' : ''} above max:</span>{' '}
             {overList.map((m) => m.label).join(', ')}
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5">
-          <div className="hidden sm:grid grid-cols-12 gap-3 px-3 pb-2 text-[11px] font-semibold text-gray-500 uppercase">
-            <div className="col-span-5">Motor</div>
-            <div className="col-span-2">HP</div>
-            <div className="col-span-2">Max current (A)</div>
-            <div className="col-span-3">Current (A)</div>
-          </div>
-          <div className="space-y-2">
-            {sheet.motors.map((m) => {
-              const row = form.readings[m.key];
-              const over = isOverMax(m, row.value);
-              return (
-                <div key={m.key} className={`rounded-lg p-3 border ${over ? 'border-red-300 bg-red-50' : 'border-gray-100 bg-gray-50'}`}>
-                  <div className="grid grid-cols-12 gap-3 items-center">
-                    <div className="col-span-12 sm:col-span-5 text-sm font-semibold text-gray-800">{m.label}</div>
-                    <div className="col-span-4 sm:col-span-2 text-sm text-gray-600">{m.hp} HP</div>
-                    <div className="col-span-4 sm:col-span-2 text-sm text-gray-600">{m.max} A</div>
-                    <div className="col-span-4 sm:col-span-3">
-                      <input
-                        type="number"
-                        step="any"
-                        min="0"
-                        inputMode="decimal"
-                        value={row.value}
-                        onChange={(e) => setReading(m.key, { value: e.target.value })}
-                        className={`${inputCls} ${over ? 'border-red-500 text-red-700 font-bold focus:ring-red-400' : ''}`}
-                        aria-label={`${m.label} current`}
-                      />
-                    </div>
-                  </div>
-                  {over && (
-                    <div className="mt-2 space-y-1">
-                      <p className="text-xs font-bold text-red-700">
-                        ▲ ALERT: {row.value} A is above the max {m.max} A
-                      </p>
-                      <input
-                        type="text"
-                        value={row.remark}
-                        onChange={(e) => setReading(m.key, { remark: e.target.value })}
-                        className={inputCls}
-                        placeholder="Remark / action taken (required)"
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        {/* Navigation buttons */}
+        <div className="flex gap-3">
+          {motorIdx > 0 && (
+            <button
+              type="button"
+              onClick={() => goToMotor(motorIdx - 1)}
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              ← Previous
+            </button>
+          )}
+          {!isLastMotor ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="flex-1 px-4 py-3 bg-amber-600 text-white rounded-xl text-sm font-semibold hover:bg-amber-700"
+            >
+              Next →
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 px-4 py-3 bg-amber-600 text-white rounded-xl text-sm font-semibold hover:bg-amber-700 disabled:opacity-50"
+            >
+              {saving ? 'Saving…' : isEdit ? 'Update' : 'Save Checklist'}
+            </button>
+          )}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5">
-          <label className="block text-xs font-semibold text-gray-600 mb-1">Remark (if any)</label>
-          <textarea rows={3} value={form.remark} onChange={(e) => set({ remark: e.target.value })} className={inputCls} />
-        </div>
-
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => navigate(-1)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-          <button type="submit" disabled={saving} className="px-5 py-2 bg-amber-600 text-white rounded-lg text-sm font-semibold hover:bg-amber-700 disabled:opacity-50">
-            {saving ? 'Saving…' : isEdit ? 'Update' : 'Save'}
-          </button>
-        </div>
       </form>
     </div>
   );
