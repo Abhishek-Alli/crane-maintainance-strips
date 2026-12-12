@@ -976,7 +976,7 @@ const CreateUser = ({ user }) => {
     <div className="max-w-5xl">
       <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-gray-500 mt-1 text-sm">
+          <p className="text-gray-500 text-sm">
             {showCreateForm
               ? 'Set username, password, and module access for the new user.'
               : 'Existing users grouped by module. Use Create New User to add someone.'}

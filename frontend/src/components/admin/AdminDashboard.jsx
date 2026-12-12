@@ -59,9 +59,9 @@ const AdminDashboard = () => {
 
   return (
     <div className="max-w-5xl">
-      <div className="mb-8">
-        <p className="text-gray-500 mt-1 text-sm">{today}</p>
-        <p className="text-gray-600 mt-3 text-sm max-w-2xl">
+      <div className="mb-6">
+        <p className="text-gray-500 text-sm">{today}</p>
+        <p className="text-gray-600 mt-1 text-sm max-w-2xl">
           Manage modules, users, sheet access, reports, and Telegram. Open any module below to fill checksheets — Admin has full access.
         </p>
       </div>

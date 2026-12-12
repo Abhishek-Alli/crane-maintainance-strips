@@ -106,7 +106,7 @@ export default function AdminModules() {
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
         <div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-500 text-sm">
             Add a plant module (HBM, HSM, PTM, SMS…). It appears on login and in Admin → Modules so you can fill checksheets.
           </p>
         </div>

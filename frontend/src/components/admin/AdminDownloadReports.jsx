@@ -35,9 +35,7 @@ export default function AdminDownloadReports() {
 
   return (
     <div className="max-w-4xl">
-      <div className="mb-6">
-        <p className="text-gray-500 text-sm mt-1">Export monthly registers, insights, and checksheet downloads by module</p>
-      </div>
+      <p className="text-gray-500 text-sm mb-6">Export monthly registers, insights, and checksheet downloads by module</p>
 
       {loading ? (
         <div className="flex justify-center py-16">

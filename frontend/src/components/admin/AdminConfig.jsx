@@ -160,11 +160,9 @@ export default function AdminConfig() {
 
   return (
     <div className="max-w-4xl">
-      <div className="mb-6">
-        <p className="text-gray-500 text-sm mt-1">
-          Define checksheets (and crane sections) available to share. Assign them to users under User Management. Admin can fill all sheets without assignment.
-        </p>
-      </div>
+      <p className="text-gray-500 text-sm mb-6">
+        Define checksheets (and crane sections) available to share. Assign them to users under User Management. Admin can fill all sheets without assignment.
+      </p>
 
       {loading ? (
         <div className="flex justify-center py-16"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" /></div>
