@@ -107,8 +107,12 @@ export default function EotCraneElectricalForm() {
         const id = res?.data?.id;
         if (loopMode) {
           setSavedId(id || true);
-          setForm({ ...emptyEotCraneElectricalForm(), recorded_by: loggedInUsername() });
+          const allCranes = EOT_SHEDS.flatMap((shed) => shed.cranes.map((c) => ({ shed: shed.name, number: c.number })));
+          const curIdx = allCranes.findIndex((x) => x.shed === form.shed_name && x.number === form.crane_number);
+          const next = allCranes[curIdx + 1] || null;
+          setForm({ ...emptyEotCraneElectricalForm(), recorded_by: loggedInUsername(), shed_name: next?.shed || '', crane_number: next?.number || '' });
           setOpenRemarks({});
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           navigate(id ? `/sms/eot-crane-electrical/${id}` : '/sms/eot-crane-electrical/history');
         }
