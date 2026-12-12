@@ -19,6 +19,7 @@ export default function EotCraneElectricalForm() {
   const [saving, setSaving] = useState(false);
   const [openRemarks, setOpenRemarks] = useState({});
   const [savedId, setSavedId] = useState(null);
+  const [loopMode, setLoopMode] = useState(false);
 
   useEffect(() => {
     if (!editId) return;
@@ -104,9 +105,13 @@ export default function EotCraneElectricalForm() {
         const res = await smsAPI.createEotCraneElectrical(form);
         toast.success('Checklist saved');
         const id = res?.data?.id;
-        setSavedId(id || true);
-        setForm({ ...emptyEotCraneElectricalForm(), recorded_by: loggedInUsername() });
-        setOpenRemarks({});
+        if (loopMode) {
+          setSavedId(id || true);
+          setForm({ ...emptyEotCraneElectricalForm(), recorded_by: loggedInUsername() });
+          setOpenRemarks({});
+        } else {
+          navigate(id ? `/sms/eot-crane-electrical/${id}` : '/sms/eot-crane-electrical/history');
+        }
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save checklist');
@@ -147,9 +152,23 @@ export default function EotCraneElectricalForm() {
             </h1>
             <p className="text-sm text-gray-500 mt-1">Electrical</p>
           </div>
-          <Link to="/sms/eot-crane-electrical/history" className="text-sm font-semibold text-amber-700 hover:opacity-80">
-            History →
-          </Link>
+          <div className="flex items-center gap-3">
+            {!isEdit && (
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <span className="text-xs text-gray-500 font-medium">Loop mode</span>
+                <button
+                  type="button"
+                  onClick={() => { setLoopMode((v) => !v); setSavedId(null); }}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${loopMode ? 'bg-amber-500' : 'bg-gray-300'}`}
+                >
+                  <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${loopMode ? 'translate-x-4' : 'translate-x-1'}`} />
+                </button>
+              </label>
+            )}
+            <Link to="/sms/eot-crane-electrical/history" className="text-sm font-semibold text-amber-700 hover:opacity-80">
+              History →
+            </Link>
+          </div>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
