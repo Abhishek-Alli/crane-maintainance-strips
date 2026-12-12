@@ -316,7 +316,7 @@ export default function SmsDashboard({ allowedSheets, isAdmin = false }) {
   ].filter(Boolean);
 
   return (
-    <ModuleDashboard module="sms" extraActions={actions} isAdmin={isAdmin}>
+    <ModuleDashboard module="sms" extraActions={actions} isAdmin={isAdmin} showAdminBack={isAdmin}>
       {isRestricted && mySheets.length > 0 && (
         <div className="mt-8">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Your Checksheets</h2>

@@ -5,7 +5,7 @@ import { ptmAPI } from '../../services/api';
 
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
-export default function PtmDashboard() {
+export default function PtmDashboard({ isAdmin = false }) {
   const [recentBreakdowns, setRecentBreakdowns] = useState([]);
   const [recentLogs, setRecentLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +47,11 @@ export default function PtmDashboard() {
 
         {/* Header */}
         <div className="mb-6">
+          {isAdmin && (
+            <Link to="/admin" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 mb-2">
+              ← Admin Dashboard
+            </Link>
+          )}
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">PTM Dashboard</h1>
           <p className="text-gray-500 mt-1 text-sm">{today}</p>
         </div>

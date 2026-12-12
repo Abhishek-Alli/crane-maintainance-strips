@@ -81,7 +81,7 @@ function HsmCard({ sheet }) {
   );
 }
 
-export default function HsmDashboard({ allowedSheets }) {
+export default function HsmDashboard({ allowedSheets, isAdmin = false }) {
   const isAdminUser = (() => {
     try {
       const u = JSON.parse(localStorage.getItem('user'));
@@ -180,6 +180,11 @@ export default function HsmDashboard({ allowedSheets }) {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
+          {isAdmin && (
+            <Link to="/admin" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 mb-2">
+              ← Admin Dashboard
+            </Link>
+          )}
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">HSM Dashboard</h1>
           <p className="text-gray-500 mt-1 text-sm">{today}</p>
         </div>

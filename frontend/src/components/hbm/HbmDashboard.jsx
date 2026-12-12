@@ -187,7 +187,7 @@ const SHEETS = [
   { key: null, adminOnly: true, to: '/hbm/sheet-viewer', label: 'Sheet Viewer', sub: 'View any sheet as table', color: 'emerald', icon: Table2 },
 ];
 
-const HbmDashboard = ({ allowedSheets }) => {
+const HbmDashboard = ({ allowedSheets, isAdmin = false }) => {
   const canAccess = (key) => !allowedSheets || allowedSheets.includes(key);
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
@@ -211,6 +211,11 @@ const HbmDashboard = ({ allowedSheets }) => {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
+          {isAdmin && (
+            <Link to="/admin" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 mb-2">
+              ← Admin Dashboard
+            </Link>
+          )}
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">HBM Dashboard</h1>
           <p className="text-gray-500 mt-1 text-sm">{today}</p>
         </div>

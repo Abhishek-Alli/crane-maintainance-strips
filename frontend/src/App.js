@@ -1180,7 +1180,7 @@ function App() {
             path="/hbm/dashboard"
             element={
               user && (isHBMUser || isAdminUser) ? (
-                <HbmDashboard allowedSheets={isAdminUser ? null : hbmAllowedSheets} />
+                <HbmDashboard allowedSheets={isAdminUser ? null : hbmAllowedSheets} isAdmin={isAdminUser} />
               ) : user ? (
                 <Navigate to="/" replace />
               ) : (
@@ -1301,7 +1301,7 @@ function App() {
             path="/hsm/dashboard"
             element={
               user && (isHSMUser || isAdminUser) ? (
-                <HsmDashboard allowedSheets={isAdminUser ? null : hsmAllowedSheets} />
+                <HsmDashboard allowedSheets={isAdminUser ? null : hsmAllowedSheets} isAdmin={isAdminUser} />
               ) : user ? (
                 <Navigate to="/" replace />
               ) : (
@@ -1374,7 +1374,7 @@ function App() {
           {/* ========== PTM ROUTES ========== */}
           <Route
             path="/ptm/dashboard"
-            element={user && (isPTMUser || isAdminUser) ? <PtmDashboard /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
+            element={user && (isPTMUser || isAdminUser) ? <PtmDashboard isAdmin={isAdminUser} /> : user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />}
           />
           <Route path="/ptm/checksheet/history" element={user ? (isPTMUser || isAdminUser) && canAccessPtmSheet('checksheet') ? <PtmChecksheetHistory /> : <Navigate to="/ptm/dashboard" replace /> : <Navigate to="/login" replace />} />
           <Route path="/ptm/breakdown/new"       element={user ? (isPTMUser || isAdminUser) && canAccessPtmSheet('breakdown') ? <PtmBreakdownForm /> : <Navigate to="/ptm/dashboard" replace /> : <Navigate to="/login" replace />} />
