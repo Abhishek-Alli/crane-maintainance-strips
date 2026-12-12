@@ -161,7 +161,6 @@ export default function AdminConfig() {
   return (
     <div className="max-w-4xl">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">Share Sheets Access</h2>
         <p className="text-gray-500 text-sm mt-1">
           Define checksheets (and crane sections) available to share. Assign them to users under User Management. Admin can fill all sheets without assignment.
         </p>

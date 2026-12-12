@@ -976,9 +976,6 @@ const CreateUser = ({ user }) => {
     <div className="max-w-5xl">
       <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            {showCreateForm ? 'Create New User' : 'User Management'}
-          </h2>
           <p className="text-gray-500 mt-1 text-sm">
             {showCreateForm
               ? 'Set username, password, and module access for the new user.'

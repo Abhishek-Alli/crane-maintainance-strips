@@ -36,7 +36,6 @@ export default function AdminDownloadReports() {
   return (
     <div className="max-w-4xl">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">Download Reports</h2>
         <p className="text-gray-500 text-sm mt-1">Export monthly registers, insights, and checksheet downloads by module</p>
       </div>
 
