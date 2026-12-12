@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { smsAPI } from '../../services/api';
 import { isWithinEditWindow, editWindowLabel } from '../../utils/editWindow';
 import { formatDate } from './eotCraneConfig';
-import { CASTER_SHEETS, isOverMax } from './casterMotorConfig';
+import { CASTER_SHEETS, CASTER_MOTOR_CHECKS, isOverMax } from './casterMotorConfig';
 
 export default function CasterMotorView() {
   const { sheet: sheetKey, id } = useParams();
@@ -56,7 +56,7 @@ function CasterMotorViewInner({ sheetKey, sheet, id }) {
 
   const canModify = log.can_modify ?? isWithinEditWindow(log.created_at);
   const readings = log.readings || {};
-  const overCount = sheet.motors.filter((m) => isOverMax(m, readings[m.key]?.value)).length;
+  const overCount = sheet.motors.filter((m) => isOverMax(m, readings[m.key])).length;
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
@@ -87,42 +87,64 @@ function CasterMotorViewInner({ sheetKey, sheet, id }) {
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-5">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  {['#', 'Motor', 'HP', 'Max (A)', 'Current (A)', 'Remark'].map((h) => (
-                    <th key={h} className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {sheet.motors.map((m, i) => {
-                  const r = readings[m.key] || {};
-                  const over = isOverMax(m, r.value);
-                  const has = r.value !== null && r.value !== undefined && r.value !== '';
+        <div className="space-y-4 mb-5">
+          {sheet.motors.map((m, i) => {
+            const r = readings[m.key] || {};
+            const over = isOverMax(m, r);
+            const hasAny = r.r !== '' || r.y !== '' || r.b !== '';
+            return (
+              <div key={m.key} className={`bg-white rounded-xl border shadow-sm p-4 ${over ? 'border-red-300' : 'border-gray-200'}`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <span className="text-xs text-gray-400 mr-2">{i + 1}.</span>
+                    <span className="font-bold text-gray-900">{m.label}</span>
+                    <span className="ml-2 text-xs text-gray-500">{m.hp} HP · Max {m.max} A</span>
+                  </div>
+                  {over && <span className="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">⚠ Above Max</span>}
+                </div>
+                {/* R/Y/B */}
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  {[['r', 'R'], ['y', 'Y'], ['b', 'B']].map(([k, lbl]) => {
+                    const val = r[k];
+                    const valOver = val !== '' && val !== undefined && Number.isFinite(Number(val)) && Number(val) > m.max;
+                    return (
+                      <div key={k} className={`rounded-lg px-3 py-2 text-center ${valOver ? 'bg-red-50 border border-red-200' : 'bg-gray-50 border border-gray-200'}`}>
+                        <p className="text-xs text-gray-500 font-semibold mb-1">{lbl}</p>
+                        <p className={`text-sm font-bold ${valOver ? 'text-red-700' : 'text-gray-900'}`}>
+                          {val !== '' && val !== undefined ? `${valOver ? '▲ ' : ''}${val}` : '—'}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {/* Checks */}
+                {CASTER_MOTOR_CHECKS.map((c) => {
+                  const row = r.checks?.[c.key] || {};
+                  const bad = row.value && row.value !== c.options[0];
                   return (
-                    <tr key={m.key} className={over ? 'bg-red-50/70' : ''}>
-                      <td className="px-4 py-2.5 text-gray-500">{i + 1}</td>
-                      <td className="px-4 py-2.5 text-gray-900 font-semibold">{m.label}</td>
-                      <td className="px-4 py-2.5 text-gray-600">{m.hp} HP</td>
-                      <td className="px-4 py-2.5 text-gray-600">{m.max}</td>
-                      <td className="px-4 py-2.5">
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded whitespace-nowrap ${
-                          over ? 'bg-red-100 text-red-800' : has ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'
-                        }`}
-                        >
-                          {has ? `${over ? '▲ ' : ''}${Number(r.value)}` : '—'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-600">{r.remark || '—'}</td>
-                    </tr>
+                    <div key={c.key} className="flex items-center justify-between py-1 border-t border-gray-100 first:border-0">
+                      <span className="text-xs text-gray-600">{c.label}</span>
+                      <div className="flex items-center gap-2">
+                        {row.value ? (
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded ${bad ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                            {row.value}
+                          </span>
+                        ) : <span className="text-xs text-gray-400">—</span>}
+                        {row.remark && <span className="text-xs text-gray-500 italic">{row.remark}</span>}
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+                {r.remark && !over && (
+                  <p className="mt-2 text-xs text-gray-500 italic border-t border-gray-100 pt-2">Remark: {r.remark}</p>
+                )}
+                {over && r.remark && (
+                  <p className="mt-2 text-xs text-red-700 italic border-t border-red-100 pt-2">Remark: {r.remark}</p>
+                )}
+                {!hasAny && <p className="text-xs text-gray-400 italic">Not filled</p>}
+              </div>
+            );
+          })}
         </div>
 
         {log.remark && (

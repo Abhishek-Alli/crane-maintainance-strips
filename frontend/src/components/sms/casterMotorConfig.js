@@ -1,5 +1,22 @@
 /** SMS Billet/Slab Caster motor-current sheets — keep in sync with backend/utils/smsCasterMotorConfig.js */
 
+export const CASTER_MOTOR_CHECKS = [
+  { key: 'panel_air_cleaning', label: 'Panel Air Cleaning', options: ['OKAY', 'NOT OKAY'] },
+  { key: 'drive_status', label: 'Drive Status', options: ['OKAY', 'NOT OKAY'] },
+  { key: 'motor_condition', label: 'Motor Condition', options: ['OKAY', 'NOT OKAY'] },
+  { key: 'motor_temperature', label: 'Motor Temperature', options: ['NORMAL', 'ABNORMAL'] },
+  { key: 'any_abnormality', label: 'Any Abnormality', options: ['NO', 'YES'] },
+  { key: 'starter_condition', label: 'Starter Condition', options: ['OKAY', 'NOT OKAY'] },
+];
+
+export const isBadCasterCheck = (check, value) => Boolean(value) && value !== check.options[0];
+
+function emptyChecks() {
+  const c = {};
+  CASTER_MOTOR_CHECKS.forEach((ch) => { c[ch.key] = { value: '', remark: '' }; });
+  return c;
+}
+
 const BILLET_STRAND_1_MOTORS = [
   { key: 'entry_top', label: 'Entry Top Motor', hp: 5, max: 8.2 },
   { key: 'entry_bottom', label: 'Entry Bottom Motor', hp: 5, max: 8.2 },
@@ -66,19 +83,23 @@ export const casterBack = (sheetKey) => {
   return '/sms/billet-slab-caster';
 };
 
-export const isOverMax = (motor, value) => {
-  if (value === '' || value === null || value === undefined) return false;
-  const n = Number(value);
-  return Number.isFinite(n) && n > motor.max;
+export const isOverMax = (motor, reading) => {
+  if (!reading) return false;
+  const vals = [reading.r, reading.y, reading.b].map(Number).filter(Number.isFinite);
+  return vals.some((n) => n > motor.max);
 };
 
 export function emptyCasterForm(sheet) {
   const readings = {};
-  sheet.motors.forEach((m) => { readings[m.key] = { value: '', remark: '' }; });
+  sheet.motors.forEach((m) => { readings[m.key] = { r: '', y: '', b: '', checks: emptyChecks(), remark: '' }; });
   return {
     report_date: new Date().toISOString().slice(0, 10),
     recorded_by: '',
     readings,
     remark: '',
   };
+}
+
+export function emptyMotorReading() {
+  return { r: '', y: '', b: '', checks: (() => { const c = {}; CASTER_MOTOR_CHECKS.forEach((ch) => { c[ch.key] = { value: '', remark: '' }; }); return c; })(), remark: '' };
 }

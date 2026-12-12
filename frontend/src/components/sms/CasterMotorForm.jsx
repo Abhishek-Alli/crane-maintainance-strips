@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { smsAPI } from '../../services/api';
-import { CASTER_SHEETS, casterBack, isOverMax, emptyCasterForm } from './casterMotorConfig';
+import {
+  CASTER_SHEETS, CASTER_MOTOR_CHECKS, isBadCasterCheck,
+  casterBack, isOverMax, emptyCasterForm, emptyMotorReading,
+} from './casterMotorConfig';
 
 const inputCls =
   'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400';
@@ -30,6 +33,7 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [motorIdx, setMotorIdx] = useState(0);
+  const [openRemarks, setOpenRemarks] = useState({});
 
   useEffect(() => {
     if (!editId) return;
@@ -45,7 +49,18 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
         const readings = {};
         sheet.motors.forEach((m) => {
           const r = d.readings?.[m.key] || {};
-          readings[m.key] = { value: r.value ?? '', remark: r.remark || '' };
+          const checks = {};
+          CASTER_MOTOR_CHECKS.forEach((c) => {
+            const row = r.checks?.[c.key] || {};
+            checks[c.key] = { value: row.value || '', remark: row.remark || '' };
+          });
+          readings[m.key] = {
+            r: r.r ?? '',
+            y: r.y ?? '',
+            b: r.b ?? '',
+            checks,
+            remark: r.remark || '',
+          };
         });
         setForm({
           ...empty,
@@ -64,32 +79,40 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setReading = (key, patch) =>
-    setForm((f) => ({ ...f, readings: { ...f.readings, [key]: { ...f.readings[key], ...patch } } }));
+    setForm((f) => ({ ...f, readings: { ...f.readings, [key]: { ...(f.readings[key] || emptyMotorReading()), ...patch } } }));
+  const setCheck = (motorKey, checkKey, patch) =>
+    setForm((f) => {
+      const r = f.readings[motorKey] || emptyMotorReading();
+      return {
+        ...f,
+        readings: {
+          ...f.readings,
+          [motorKey]: { ...r, checks: { ...r.checks, [checkKey]: { ...r.checks[checkKey], ...patch } } },
+        },
+      };
+    });
 
   const currentMotor = sheet.motors[motorIdx];
-  const currentRow = form.readings[currentMotor?.key] || { value: '', remark: '' };
-  const isOver = currentMotor ? isOverMax(currentMotor, currentRow.value) : false;
-  const filledCount = sheet.motors.filter((m) => form.readings[m.key]?.value !== '').length;
-  const overList = sheet.motors.filter((m) => isOverMax(m, form.readings[m.key]?.value));
+  const currentRow = form.readings[currentMotor?.key] || emptyMotorReading();
+  const isOver = currentMotor ? isOverMax(currentMotor, currentRow) : false;
+  const filledCount = sheet.motors.filter((m) => {
+    const r = form.readings[m.key];
+    return r && (r.r !== '' || r.y !== '' || r.b !== '');
+  }).length;
+  const overList = sheet.motors.filter((m) => isOverMax(m, form.readings[m.key]));
 
   const goToMotor = (idx) => {
     setMotorIdx(Math.max(0, Math.min(idx, sheet.motors.length - 1)));
+    setOpenRemarks({});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNext = () => {
-    if (isOver && !currentRow.remark.trim()) {
-      return toast.error('Current is above max — enter a remark before proceeding');
-    }
-    if (motorIdx < sheet.motors.length - 1) {
-      goToMotor(motorIdx + 1);
-    }
+    if (motorIdx < sheet.motors.length - 1) goToMotor(motorIdx + 1);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const missing = overList.find((m) => !form.readings[m.key].remark.trim());
-    if (missing) return toast.error(`${missing.label}: current is above max — enter a remark`);
     setSaving(true);
     try {
       if (isEdit) {
@@ -118,6 +141,10 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
   }
 
   const isLastMotor = motorIdx === sheet.motors.length - 1;
+  const motorFilled = (m) => {
+    const r = form.readings[m.key];
+    return r && (r.r !== '' || r.y !== '' || r.b !== '');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
@@ -173,8 +200,7 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
           >
             {sheet.motors.map((m, i) => (
               <option key={m.key} value={i}>
-                {i + 1}. {m.label}
-                {form.readings[m.key]?.value !== '' ? ' ✓' : ''}
+                {i + 1}. {m.label}{motorFilled(m) ? ' ✓' : ''}
               </option>
             ))}
           </select>
@@ -191,32 +217,110 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Current (A) *</label>
-              <input
-                type="number"
-                step="any"
-                min="0"
-                inputMode="decimal"
-                value={currentRow.value}
-                onChange={(e) => setReading(currentMotor.key, { value: e.target.value })}
-                className={`${inputCls} text-lg ${isOver ? 'border-red-500 text-red-700 font-bold focus:ring-red-400' : ''}`}
-                placeholder="Enter current reading"
-                autoFocus
-              />
+            {/* R / Y / B current */}
+            <div className="mb-4">
+              <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-2">Current (A) *</p>
+              <div className="grid grid-cols-3 gap-3">
+                {[['r', 'R'], ['y', 'Y'], ['b', 'B']].map(([k, lbl]) => (
+                  <div key={k}>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1 text-center">{lbl}</label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      value={currentRow[k]}
+                      onChange={(e) => setReading(currentMotor.key, { [k]: e.target.value })}
+                      className={`${inputCls} text-center text-base ${isOver ? 'border-red-400' : ''}`}
+                      placeholder="0.0"
+                    />
+                  </div>
+                ))}
+              </div>
+              {isOver && (
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-xs font-bold text-red-700 mb-2">
+                    ⚠ ALERT: Current above max {currentMotor.max} A
+                  </p>
+                  <input
+                    type="text"
+                    value={currentRow.remark}
+                    onChange={(e) => setReading(currentMotor.key, { remark: e.target.value })}
+                    className={inputCls}
+                    placeholder="Remark / action taken (required)"
+                  />
+                </div>
+              )}
             </div>
 
-            {isOver && (
-              <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-xs font-bold text-red-700 mb-2">
-                  ⚠ ALERT: {currentRow.value} A is above max {currentMotor.max} A
-                </p>
+            {/* OKAY / NOT OKAY checks */}
+            <div className="space-y-3">
+              {CASTER_MOTOR_CHECKS.map((c) => {
+                const row = currentRow.checks?.[c.key] || { value: '', remark: '' };
+                const bad = isBadCasterCheck(c, row.value);
+                const remarkOpen = openRemarks[c.key];
+                return (
+                  <div key={c.key} className={`rounded-lg border ${bad ? 'border-red-200 bg-red-50/50' : 'border-gray-200 bg-gray-50'}`}>
+                    <div className="px-3 py-2 bg-gray-100 rounded-t-lg border-b border-gray-200">
+                      <p className="text-xs font-bold text-gray-700 uppercase tracking-wide">{c.label} *</p>
+                    </div>
+                    <div className="px-3 py-3 space-y-2">
+                      <div className="flex flex-wrap gap-2">
+                        {c.options.map((opt) => {
+                          const selected = row.value === opt;
+                          const isBad = isBadCasterCheck(c, opt);
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setCheck(currentMotor.key, c.key, { value: selected ? '' : opt })}
+                              className={`px-5 py-2 rounded-lg text-sm font-semibold border ${
+                                selected
+                                  ? isBad
+                                    ? 'bg-red-600 text-white border-red-600'
+                                    : 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-white text-gray-700 border-gray-300 hover:border-amber-300'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {!bad && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenRemarks((o) => ({ ...o, [c.key]: !o[c.key] }))}
+                          className="text-xs text-gray-400 hover:text-amber-600 flex items-center gap-1"
+                        >
+                          REMARK {remarkOpen || row.remark ? '▴' : '▾'}
+                        </button>
+                      )}
+                      {(bad || remarkOpen || row.remark) && (
+                        <input
+                          type="text"
+                          value={row.remark}
+                          onChange={(e) => setCheck(currentMotor.key, c.key, { remark: e.target.value })}
+                          className={inputCls}
+                          placeholder="Remark"
+                        />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Per-motor remark (if not over-max already shown) */}
+            {!isOver && (
+              <div className="mt-4">
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Remark (if any)</label>
                 <input
                   type="text"
                   value={currentRow.remark}
                   onChange={(e) => setReading(currentMotor.key, { remark: e.target.value })}
                   className={inputCls}
-                  placeholder="Remark / action taken (required)"
+                  placeholder="Optional remark"
                 />
               </div>
             )}
@@ -239,7 +343,7 @@ function CasterMotorFormInner({ sheetKey, sheet, editId }) {
           </div>
         )}
 
-        {/* Navigation buttons */}
+        {/* Navigation */}
         <div className="flex gap-3">
           {motorIdx > 0 && (
             <button
