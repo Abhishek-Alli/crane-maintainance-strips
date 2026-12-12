@@ -61,7 +61,7 @@ export default function SmsDownload() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-xl mx-auto">
-        <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-500 hover:text-gray-700 mb-1">← Back</button>
+        <button type="button" onClick={() => navigate('/sms/dashboard')} className="text-sm text-gray-500 hover:text-gray-700 mb-1">← Dashboard</button>
         <h1 className="text-2xl font-bold text-gray-900">{monthly ? 'Monthly report' : 'Single date download'}</h1>
         <p className="text-sm text-gray-500 mt-1 mb-5">{sheet.label}</p>
 
