@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { configAPI, craneAPI, inspectionAPI } from '../services/api';
 import { toast } from 'react-toastify';
 import ResendTelegramButton from './hbm/ResendTelegramButton';
@@ -78,6 +79,7 @@ const InspectionDetailPanel = ({ details }) => {
 };
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -372,6 +374,9 @@ const Dashboard = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-6">
+      <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-500 hover:text-gray-700">
+        ← Back
+      </button>
       {/* User Info */}
       {user && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
