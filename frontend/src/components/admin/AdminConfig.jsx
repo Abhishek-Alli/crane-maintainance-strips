@@ -39,52 +39,55 @@ function ListSection({ moduleCode, moduleLabel, items, onAdd, onEdit, onDelete, 
       </div>
 
       {adding && (
-        <div className="px-5 py-3 bg-blue-50 border-b flex gap-2 flex-wrap">
+        <div className="px-4 py-3 bg-blue-50 border-b flex flex-col gap-2">
           <input value={newKey} onChange={e => setNewKey(e.target.value)}
             placeholder="key (e.g. new-sheet)"
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-mono w-40 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            className="border border-gray-300 rounded-lg px-3 py-2 text-xs font-mono w-full focus:outline-none focus:ring-2 focus:ring-blue-400" />
           <input value={newLabel} onChange={e => setNewLabel(e.target.value)}
             placeholder="Label (e.g. New Sheet)"
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-xs flex-1 min-w-32 focus:outline-none focus:ring-2 focus:ring-blue-400" />
-          <button onClick={handleAdd} className="bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-700">Save</button>
-          <button onClick={() => setAdding(false)} className="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded-lg hover:bg-gray-200">Cancel</button>
+            className="border border-gray-300 rounded-lg px-3 py-2 text-xs w-full focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          <div className="flex gap-2">
+          <button onClick={handleAdd} className="flex-1 bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-semibold hover:bg-blue-700">Save</button>
+          <button onClick={() => setAdding(false)} className="flex-1 bg-gray-100 text-gray-600 text-xs px-3 py-2 rounded-lg hover:bg-gray-200">Cancel</button>
+          </div>
         </div>
       )}
 
       <div>
         {items.map((item, idx) => (
-          <div key={item.id} className={`flex items-center gap-3 px-5 py-2.5 border-b last:border-0 ${!item.is_active ? 'opacity-50' : ''}`}>
-            <div className="flex flex-col gap-0.5">
-              <button onClick={() => onMove(item, -1)} disabled={idx === 0} className="text-gray-300 hover:text-gray-600 disabled:opacity-20 text-xs leading-none">▲</button>
-              <button onClick={() => onMove(item, 1)} disabled={idx === items.length - 1} className="text-gray-300 hover:text-gray-600 disabled:opacity-20 text-xs leading-none">▼</button>
+          <div key={item.id} className={`px-4 py-3 border-b last:border-0 ${!item.is_active ? 'opacity-50' : ''}`}>
+            {/* Top row: arrows + key + label */}
+            <div className="flex items-center gap-2 mb-2">
+              <div className="flex flex-col gap-0.5 shrink-0">
+                <button onClick={() => onMove(item, -1)} disabled={idx === 0} className="text-gray-300 hover:text-gray-600 disabled:opacity-20 text-xs leading-none">▲</button>
+                <button onClick={() => onMove(item, 1)} disabled={idx === items.length - 1} className="text-gray-300 hover:text-gray-600 disabled:opacity-20 text-xs leading-none">▼</button>
+              </div>
+              <code className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded truncate max-w-[130px] shrink-0">{item.item_key}</code>
+              {editId === item.id ? (
+                <input value={editLabel} onChange={e => setEditLabel(e.target.value)}
+                  className="flex-1 border border-blue-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  autoFocus onKeyDown={e => e.key === 'Enter' && handleEdit(item)} />
+              ) : (
+                <span className="flex-1 text-sm text-gray-800 font-medium">{item.item_label}</span>
+              )}
             </div>
-
-            <code className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded w-44 shrink-0">{item.item_key}</code>
-
-            {editId === item.id ? (
-              <input value={editLabel} onChange={e => setEditLabel(e.target.value)}
-                className="flex-1 border border-blue-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
-                autoFocus onKeyDown={e => e.key === 'Enter' && handleEdit(item)} />
-            ) : (
-              <span className="flex-1 text-sm text-gray-800">{item.item_label}</span>
-            )}
-
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Bottom row: action buttons */}
+            <div className="flex items-center gap-1.5 flex-wrap pl-7">
               {editId === item.id ? (
                 <>
-                  <button onClick={() => handleEdit(item)} className="text-xs bg-blue-600 text-white px-2.5 py-1 rounded-lg">Save</button>
-                  <button onClick={() => { setEditId(null); setEditLabel(''); }} className="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-lg">Cancel</button>
+                  <button onClick={() => handleEdit(item)} className="text-xs bg-blue-600 text-white px-3 py-1 rounded-lg">Save</button>
+                  <button onClick={() => { setEditId(null); setEditLabel(''); }} className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-lg">Cancel</button>
                 </>
               ) : (
                 <button onClick={() => { setEditId(item.id); setEditLabel(item.item_label); }}
-                  className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg hover:bg-blue-100">Edit</button>
+                  className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-lg hover:bg-blue-100">Edit</button>
               )}
               <button onClick={() => onToggle(item)}
-                className={`text-xs px-2.5 py-1 rounded-lg border font-medium ${item.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
+                className={`text-xs px-3 py-1 rounded-lg border font-medium ${item.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
                 {item.is_active ? 'Active' : 'Inactive'}
               </button>
               <button onClick={() => onDelete(item)}
-                className="text-xs bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg hover:bg-red-100">Delete</button>
+                className="text-xs bg-red-50 text-red-600 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-100">Delete</button>
             </div>
           </div>
         ))}
