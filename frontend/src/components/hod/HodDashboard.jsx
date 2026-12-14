@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { hodAPI } from '../../services/api';
 
 const ALL_MODULES = [
@@ -82,6 +82,7 @@ function todayStr() {
 }
 
 export default function HodDashboard() {
+  const navigate = useNavigate();
   const [allowedSheets, setAllowedSheets] = useState(null);
   const [counts, setCounts] = useState({});   // { key: { total, pending, todayCount, todayUnseen, latestId } }
   const [loading, setLoading] = useState(true);
@@ -186,6 +187,9 @@ export default function HodDashboard() {
     <div className="min-h-screen bg-gray-50">
       {/* ── Top summary strip ── */}
       <div className="bg-red-700 px-4 pt-4 pb-6">
+        <button type="button" onClick={() => navigate(-1)} className="text-sm text-red-200 hover:text-white mb-2 block">
+          ← Back
+        </button>
         <h1 className="text-white text-lg font-bold mb-3">HOD Review Dashboard</h1>
         <div className="grid grid-cols-3 gap-2">
           {[
