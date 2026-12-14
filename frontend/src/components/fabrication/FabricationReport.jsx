@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 
 const FabricationReport = () => {
+    const navigate = useNavigate();
     const [reportDate, setReportDate] = useState("");
     const [entries, setEntries] = useState([
         {
@@ -126,6 +128,7 @@ const FabricationReport = () => {
     return (
         <div className="p-4 max-w-full overflow-x-auto">
 
+            <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-500 hover:text-gray-700 mb-3 block">← Back</button>
             <h2 className="text-xl font-bold mb-4">Fabrication Daily Register</h2>
 
             {/* DATE */}

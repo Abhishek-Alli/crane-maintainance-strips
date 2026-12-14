@@ -41,12 +41,7 @@ const PhMaintView = () => {
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <Link to="/hbm/ph-maint/history"
-            className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
+          <Link to="/hbm/ph-maint/history" className="text-sm text-gray-500 hover:text-gray-700">← Back to History</Link>
           <div className="flex-1">
             <h1 className="text-xl font-bold text-gray-900">Pump House Maintenance Work Sheet</h1>
             <p className="text-sm text-gray-500">{formatDate(log.log_date)}</p>

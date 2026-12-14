@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { hsmAPI } from '../../services/api';
 
 const formatDate = (d) =>
@@ -16,6 +16,7 @@ const TABS = [
 ];
 
 export default function HsmHistory() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('breakdown');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -62,6 +63,7 @@ export default function HsmHistory() {
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       <div className="bg-indigo-700 text-white px-4 py-4">
+        <button type="button" onClick={() => navigate(-1)} className="text-sm text-indigo-200 hover:text-white mb-1 block">← Back</button>
         <h1 className="text-lg font-bold">HSM History</h1>
         <p className="text-indigo-200 text-xs mt-0.5">View & download filled reports</p>
       </div>

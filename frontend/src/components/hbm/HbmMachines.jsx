@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { hbmAPI } from '../../services/api';
 
 const HbmMachines = () => {
+  const navigate = useNavigate();
   const [machines, setMachines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -129,6 +131,7 @@ const HbmMachines = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
+            <button type="button" onClick={() => navigate('/hbm/dashboard')} className="text-sm text-gray-500 hover:text-gray-700 mb-1 block">← Back to Dashboard</button>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">HBM Machines</h1>
             <p className="text-gray-500 mt-1">{machines.length} machine{machines.length !== 1 ? 's' : ''} registered</p>
           </div>
